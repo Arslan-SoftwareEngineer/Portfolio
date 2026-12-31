@@ -171,7 +171,7 @@ export function ProjectPage() {
       </div>
       <Sec title="Overview"><p className="big">{p.overview}</p>{p.facts && <Reveal><Facts a={p.facts} /></Reveal>}</Sec>
       {[["problem", "The problem"], ["approach", "How it works"], ["results", "Results"]].map(([k, l]) => p[k] && <Sec key={k} title={l}><Reveal><p className="lead">{p[k]}</p></Reveal></Sec>)}
-      <Sec title="Built with" say="The parts list."><Tags a={p.stack} /></Sec>
+      <Sec title="Built with" say="The parts list."><ul className="parts">{p.stack.map((s, k) => <li key={s}><Reveal delay={k * 0.04}><SkillIcon name={s} /><span>{s}</span></Reveal></li>)}</ul></Sec>
       <Link to={"/projects/" + n.slug} className="next" data-say="Ready for the next one?"><ProjectArt slug={n.slug} /><span><small>Next project</small><b>{n.name}</b></span></Link>
     </article>
   );
