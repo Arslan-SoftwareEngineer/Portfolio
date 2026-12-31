@@ -1,108 +1,141 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import World from "./components/World.jsx";
 import Terminal from "./components/Terminal.jsx";
-import Card, { spot } from "./components/Card.jsx";
+import Card, { Tilt } from "./components/Card.jsx";
+import ProjectArt from "./components/ProjectArt.jsx";
+import MiniMe from "./components/MiniMe.jsx";
 import Reveal from "./components/Reveal.jsx";
 import Form from "./components/Form.jsx";
+import { useGame } from "./game.jsx";
 import { Typer, CountUp } from "./components/Typer.jsx";
 import { GH, LI, EMAIL, roles, bio, passion, goals, pillars, stats, services, projects, experience, skills, soft, edu, pub } from "./data.js";
 const ext = { target: "_blank", rel: "noopener" };
 
-const PageHead = ({ k, title, lead }) => (
-  <div className="phead"><span className="eyebrow">{k}</span><h1 className="ph">{title}</h1>{lead && <p className="lead">{lead}</p>}</div>
+const PageHead = ({ title, lead, children }) => <div className="phead"><h1>{title}</h1>{lead && <p className="lead">{lead}</p>}{children}</div>;
+/* say: what the mini-me says when this section scrolls into view */
+const Sec = ({ title, lead, say, children, className = "" }) => (
+  <section className={"sec " + className} data-say={say}><Reveal><h2>{title}</h2>{lead && <p className="lead">{lead}</p>}</Reveal>{children}</section>
 );
-const Sec = ({ k, title, lead, children }) => (
-  <section className="sec"><Reveal><span className="eyebrow">{k}</span><h2>{title}</h2>{lead && <p className="lead">{lead}</p>}</Reveal>{children}</section>
-);
-const Tags = ({ a }) => <div className="stack">{a.map((s) => <span key={s}>{s}</span>)}</div>;
-function Marquee() {
-  const items = Object.values(skills).flat();
-  return <div className="marquee" aria-hidden="true"><div className="track">{[...items, ...items].map((s, i) => <span key={i}>{s}</span>)}</div></div>;
-}
+const Tags = ({ a }) => <div className="tags">{a.map((s) => <span key={s}>{s}</span>)}</div>;
+const Goals = () => <ol className="goals">{goals.map(([a, b], i) => <Reveal key={a} delay={i * 0.1}><li><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M8 46V4" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><path d="M10 6h26l-7 9 7 9H10z" /></svg><div><h3>{a}</h3><p>{b}</p></div></li></Reveal>)}</ol>;
+const Paper = () => <Reveal><div className="paper"><span className="tag">{pub.event}</span><h3>{pub.title}</h3><p>{pub.where}</p><p className="cite">{pub.authors}</p></div></Reveal>;
+const Facts = ({ a }) => <dl className="facts">{a.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
 export function Home() {
   return (
     <>
       <section className="hero">
-        <div className="hl">
-          <div className="status"><i />Open to internships, collaborations and projects</div>
-          <h1>Muhammad <em>Arslan</em> Jaffer</h1>
+        <div className="wrap htext">
+          <h1>Muhammad Arslan Jaffer</h1>
           <p className="role">I'm a <Typer words={roles} /></p>
           <p className="sub">I build AI systems that work outside the notebook. Software Engineering student at Air University, specializing in applied Deep Learning, LLM integration and agentic workflows.</p>
-          <div className="cta"><Link className="btn primary" to="/services">Request services</Link><Link className="btn" to="/projects">View projects</Link><a className="btn" href="/My_Resume.pdf" download>Resume</a></div>
-          <div className="social"><a href={GH} {...ext}>GitHub</a><a href={LI} {...ext}>LinkedIn</a><a href={"mailto:" + EMAIL}>{EMAIL}</a></div>
+          <div className="cta"><Link className="btn primary" to="/projects">View projects</Link><Link className="btn" to="/services">Request services</Link><a className="btn" href="/My_Resume.pdf" download>Resume</a></div>
+          <p className="keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> walk <kbd>↑</kbd> jump <kbd>Enter</kbd> go in</p>
         </div>
-        <Terminal />
+        <World />
       </section>
-      <div className="stats">{stats.map(([n, l], i) => <Reveal key={l} delay={i * 0.07}><div className="stat"><b><CountUp to={n} /></b><span>{l}</span></div></Reveal>)}</div>
-      <Sec k="my field" title="Where I'm strongest" lead="Four areas where I do my deepest work.">
-        <div className="grid">{pillars.map(([t, d], i) => (
-          <Reveal key={t} delay={(i % 4) * 0.07}><div className="card spot" onMouseMove={spot}><span className="tag">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div></Reveal>))}
+      <div className="wrap">
+        <div className="intro" data-say="Those are my numbers so far. The terminal works, by the way. Try typing whoami.">
+          <div>
+            <p className="status"><i />Open to internships, collaborations and projects</p>
+            <div className="stats">{stats.map(([n, l]) => <div key={l}><b><CountUp to={n} /></b><span>{l}</span></div>)}</div>
+            <div className="social"><a href={GH} {...ext}>GitHub</a><a href={LI} {...ext}>LinkedIn</a><a href={"mailto:" + EMAIL}>{EMAIL}</a></div>
+          </div>
+          <Terminal />
         </div>
-      </Sec>
-      <Sec k="passion and goals" title="What drives me">
-        <div className="two">
-          <Reveal><div className="box"><h3>Passion</h3><p className="mutedp">{passion}</p></div></Reveal>
-          <Reveal delay={0.1}><div className="box"><h3>Goals</h3><ul className="goals">{goals.map(([a, b]) => <li key={a}><b>{a}</b><span>{b}</span></li>)}</ul></div></Reveal>
-        </div>
-      </Sec>
-      <Marquee />
-      <Sec k="selected work" title="Featured projects">
-        <div className="grid">{projects.slice(0, 3).map((p, i) => <Card key={p.slug} p={p} i={i} />)}</div>
-        <p className="all"><Link to="/projects">See all projects</Link></p>
-      </Sec>
-      <Reveal><div className="band box"><h2>Have a project in mind?</h2><p className="mutedp">AI models, RAG apps, agentic automations or full-stack products. Tell me what you need.</p><Link className="btn primary" to="/services">Request services</Link></div></Reveal>
+        <Sec title="Where I'm strongest" lead="Four areas where I do my deepest work." say="Ask me about any of these four.">
+          <div className="pillars">{pillars.map(([t, d], i) => <Reveal key={t} delay={i * 0.07}><h3>{t}</h3><p>{d}</p></Reveal>)}</div>
+        </Sec>
+        <Sec title="Featured projects" say="Three to start with. Open one and I'll walk you through it.">
+          <div className="grid">{projects.slice(0, 3).map((p, i) => <Card key={p.slug} p={p} i={i} />)}</div>
+          <p className="all"><Link to="/projects">See all {projects.length} projects</Link></p>
+        </Sec>
+        <Sec title="What drives me" say="This is where I'm trying to get to." className="drive"><p className="big">{passion}</p><Goals /></Sec>
+      </div>
+      <section className="ask" data-say="If you have an idea, this is the button."><div className="wrap"><div><h2>Have a project in mind?</h2><p>AI models, RAG apps, agentic automations or full-stack products. Tell me what you need.</p><Link className="btn primary" to="/services">Request services</Link></div><MiniMe pose="type" /></div></section>
     </>
+  );
+}
+
+function PlayerCard() {
+  const [mini, setMini] = useState(false);
+  return (
+    <Tilt className="player">
+      <button type="button" onClick={() => setMini(!mini)} aria-label={mini ? "Show my photo" : "Show my mini-me"}>
+        <AnimatePresence initial={false}>
+          <motion.span key={mini ? "m" : "p"} className={mini ? "pm" : "pp"} initial={{ clipPath: "circle(0% at 85% 92%)" }} animate={{ clipPath: "circle(150% at 85% 92%)" }} transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}>
+            {mini ? <MiniMe pose="wave" /> : <img src="/arslan.webp" width="520" height="650" alt="Portrait of Muhammad Arslan Jaffer" />}
+          </motion.span>
+        </AnimatePresence>
+        <span className="swap">{mini ? "Real me" : "Mini me"}</span>
+      </button>
+      <dl><div><dt>Class</dt><dd>Software Engineer & AI Developer</dd></div><div><dt>Base</dt><dd>Rawalpindi, Pakistan</dd></div><div><dt>Guild</dt><dd>Air University, Islamabad</dd></div></dl>
+    </Tilt>
   );
 }
 
 export function About() {
-  const [ok, setOk] = useState(true);
   return (
     <>
       <div className="about">
-        <div className="photo"><span aria-hidden="true">MA</span>{ok && <img src="/photo.jpg" alt="Portrait of Muhammad Arslan Jaffer" onError={() => setOk(false)} />}</div>
         <div>
-          <span className="eyebrow">about me</span>
-          <h1 className="ph">I'm <em>Arslan</em></h1>
+          <h1>I'm Arslan</h1>
           <p className="role">Right now I'm <Typer words={["going deeper into AI", "building Parwarish.ai", "exploring agentic workflows", "training and evaluating models"]} /></p>
-          <p className="lead" style={{ marginBottom: 0 }}>{bio}</p>
+          <p className="big">{bio}</p><p className="lead">{passion}</p>
+          <h2 className="small">Strengths</h2><Tags a={soft} />
         </div>
+        <PlayerCard />
       </div>
-      <Sec k="mindset" title="How I work"><div className="two">
-        <Reveal><div className="box"><h3>Passion</h3><p className="mutedp">{passion}</p></div></Reveal>
-        <Reveal delay={0.1}><div className="box"><h3>Strengths</h3><Tags a={soft} /></div></Reveal></div></Sec>
-      <Sec k="goals" title="Where I'm headed"><div className="grid">{goals.map(([a, b], i) => (
-        <Reveal key={a} delay={i * 0.08}><div className="card spot" onMouseMove={spot}><span className="tag">0{i + 1}</span><h3>{a}</h3><p>{b}</p></div></Reveal>))}</div></Sec>
-      <Sec k="education" title="Education"><div className="tl">{edu.map(([a, b, c]) => (
-        <Reveal key={a}><div className="job"><h3>{a}</h3><div className="meta">{c}</div><p>{b}</p></div></Reveal>))}</div></Sec>
+      <Sec title="Where I'm headed" say="Three flags I'm walking towards."><Goals /></Sec>
+      <Sec title="Education" say="The tutorial levels."><Trail>{edu.map(([a, b, c], i) => <Step key={a} now={!i} title={a} meta={c} text={b} />)}</Trail></Sec>
     </>
   );
 }
 
+const uses = { "Dart (Flutter)": ["Flutter", "Dart"], Groq: ["Groq", "Groq API"], "RAG pipelines": ["LangChain"], LLMs: ["Groq", "Groq API", "LangChain", "XLM-RoBERTa"], TensorFlow: ["TensorFlow", "TensorFlow Lite"] };
 export function Skills() {
+  const { mark, say } = useGame();
+  const [sel, setSel] = useState("Python"), [seen, setSeen] = useState(0);
+  const cat = Object.keys(skills).find((k) => skills[k].includes(sel));
+  const used = projects.filter((p) => p.stack.some((s) => (uses[sel] || [sel]).includes(s)));
+  const choose = (s) => { setSel(s); mark("item"); if (!seen) say("Good pick. The panel shows where I've used it.", "think"); setSeen(1); };
   return (
     <>
-      <PageHead k="skills & tools" title="Skills & Tools" lead="The languages, frameworks and tools I use to take AI work from idea to production." />
-      <p className="prompt">$ <Typer words={["ls ~/skills", "cat tools.txt", "git log --oneline"]} /></p>
-      <div className="skills">{Object.entries(skills).map(([k, v], i) => (
-        <Reveal key={k} delay={(i % 3) * 0.08}><div className="box"><h3>{k}</h3><Tags a={v} /></div></Reveal>))}</div>
-      <Marquee />
-      <Sec k="soft skills" title="How I work with people"><Reveal><Tags a={soft} /></Reveal></Sec>
+      <PageHead title="Skills and tools" lead="The languages, frameworks and tools I use to take AI work from idea to production. Pick one to see where it's been used." />
+      <div className="inv">
+        <div className="shelves">{Object.entries(skills).map(([k, v], i) => (
+          <Reveal key={k} delay={i * 0.05}><h2 className="small">{k}</h2><div className="slots">{v.map((s) => <button key={s} type="button" aria-pressed={sel === s} onClick={() => choose(s)}>{sel === s && <motion.i layoutId="slot" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}<span>{s}</span></button>)}</div></Reveal>))}</div>
+        <aside className="inspect" aria-live="polite">
+          <AnimatePresence mode="wait"><motion.div key={sel} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
+            <p className="tag">{cat}</p><h3>{sel}</h3>
+            {used.length ? <><p>Used in {used.length} {used.length > 1 ? "projects" : "project"} here</p><ul>{used.map((p) => <li key={p.slug}><Link to={"/projects/" + p.slug}><ProjectArt slug={p.slug} /><span>{p.name}</span></Link></li>)}</ul></> : <p>In my toolkit, but not listed on one of the projects here.</p>}
+          </motion.div></AnimatePresence>
+        </aside>
+      </div>
+      <Sec title="How I work with people" say="Tools are half of it. This is the other half."><Reveal><Tags a={soft} /></Reveal></Sec>
     </>
   );
 }
 
+function Trail({ children }) {
+  const ref = useRef();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 60%"] });
+  const y = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
+  return <div className="trail" ref={ref}><motion.i style={{ scaleY: y }} />{children}</div>;
+}
+const Step = ({ title, meta, text, now, say }) => (
+  <Reveal><div className={"step" + (now ? " now" : "")} data-say={say}><p className="meta">{meta}</p><h3>{title}</h3><p>{text}</p></div></Reveal>
+);
 export function Experience() {
   const work = experience.filter((e) => e.place), lead = experience.filter((e) => !e.place);
   return (
     <>
-      <PageHead k="experience" title="Experience" lead="Industry internships, campus leadership and published research." />
-      <div className="tl">{work.map((e) => (
-        <Reveal key={e.role + e.org}><div className={"job" + (e.now ? " now" : "")}><h3>{e.role}, {e.org}</h3><div className="meta">{e.place}, {e.when}</div><p>{e.text}</p></div></Reveal>))}</div>
-      <Sec k="leadership" title="Leadership"><div className="grid">{lead.map((e, i) => (
-        <Reveal key={e.org} delay={i * 0.08}><div className="card spot" onMouseMove={spot}><span className="tag">{e.role}</span><h3>{e.org}</h3><p>{e.text}</p></div></Reveal>))}</div></Sec>
-      <Sec k="research" title="Publication"><Reveal><div className="box"><span className="tag">{pub.event}</span><h3>{pub.title}</h3><p className="mutedp">{pub.where}</p><p className="cite">{pub.authors}</p></div></Reveal></Sec>
+      <PageHead title="Experience" lead="Industry internships, campus leadership and published research." />
+      <Trail>{work.map((e) => <Step key={e.role + e.org} now={e.now} title={`${e.role}, ${e.org}`} meta={`${e.when}, ${e.place}`} text={e.text} />)}</Trail>
+      <Sec title="Leadership" say="Side quests: rescuing animals and leading a design team."><div className="pillars two">{lead.map((e, i) => <Reveal key={e.org} delay={i * 0.08}><span className="tag">{e.role}</span><h3>{e.org}</h3><p>{e.text}</p></Reveal>)}</div></Sec>
+      <Sec title="Publication" say="Our paper on LLMs and accessibility in games."><Paper /></Sec>
     </>
   );
 }
@@ -113,9 +146,9 @@ export function Projects() {
   const list = projects.filter((p) => f === "All" || p.cat.includes(f));
   return (
     <>
-      <PageHead k="projects" title="Projects" lead="Open any project for its case study." />
-      <div className="filters" role="group" aria-label="Filter projects">{cats.map((c) => <button key={c} type="button" className={f === c ? "on" : ""} onClick={() => setF(c)}>{c}</button>)}</div>
-      <div className="grid" key={f}>{list.map((p, i) => <Card key={p.slug} p={p} i={i} />)}</div>
+      <PageHead title="Projects" lead="Open any project for its case study." />
+      <div className="filters" role="group" aria-label="Filter projects">{cats.map((c) => <button key={c} type="button" aria-pressed={f === c} onClick={() => setF(c)}>{f === c && <motion.i layoutId="filt" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}<span>{c}</span></button>)}</div>
+      <motion.div layout className="grid"><AnimatePresence mode="popLayout">{list.map((p, i) => <motion.div layout key={p.slug} className="cell" exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3 }}><Card p={p} i={i} /></motion.div>)}</AnimatePresence></motion.div>
     </>
   );
 }
@@ -128,18 +161,15 @@ export function ProjectPage() {
   return (
     <article className="case">
       <Link to="/projects" className="back">Back to projects</Link>
-      <span className="tag">{p.tag}</span>
-      <h1 className="ph">{p.name}</h1>
-      <p className="sub">{p.title}</p>
-      <Tags a={p.stack} />
-      <div className="cta" style={{ marginTop: 22 }}>
-        {p.repo && <a className="btn primary" href={p.repo} {...ext}>View on GitHub</a>}
-        {p.demo && <a className="btn" href={p.demo} {...ext}>Live demo</a>}
+      <div className="ctop">
+        <div><span className="tag">{p.tag}</span><h1>{p.name}</h1><p className="sub">{p.title}</p>
+          <div className="cta">{p.demo && <a className="btn primary" href={p.demo} {...ext}>Live demo</a>}{p.repo && <a className={"btn" + (p.demo ? "" : " primary")} href={p.repo} {...ext}>View on GitHub</a>}</div></div>
+        <Tilt className="cart"><ProjectArt slug={p.slug} /></Tilt>
       </div>
-      <Sec k="overview" title="Overview"><Reveal><p className="lead">{p.overview}</p></Reveal></Sec>
-      {p.facts && <Reveal><dl className="facts box">{p.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Reveal>}
-      {[["problem", "The problem"], ["approach", "How it works"], ["results", "Results"]].map(([k, l]) => p[k] && <Sec key={k} k={k} title={l}><Reveal><p className="lead">{p[k]}</p></Reveal></Sec>)}
-      <Link to={"/projects/" + n.slug} className="card spot next" onMouseMove={spot}><span className="tag">Next project</span><h3>{n.name}</h3></Link>
+      <Sec title="Overview"><p className="big">{p.overview}</p>{p.facts && <Reveal><Facts a={p.facts} /></Reveal>}</Sec>
+      {[["problem", "The problem"], ["approach", "How it works"], ["results", "Results"]].map(([k, l]) => p[k] && <Sec key={k} title={l}><Reveal><p className="lead">{p[k]}</p></Reveal></Sec>)}
+      <Sec title="Built with" say="The parts list."><Tags a={p.stack} /></Sec>
+      <Link to={"/projects/" + n.slug} className="next" data-say="Ready for the next one?"><ProjectArt slug={n.slug} /><span><small>Next project</small><b>{n.name}</b></span></Link>
     </article>
   );
 }
@@ -148,19 +178,16 @@ export function Portfolio() {
   const flag = projects[0], demos = projects.filter((p) => p.demo);
   return (
     <>
-      <PageHead k="portfolio" title="Portfolio" lead="My flagship work, live demos and research in one place." />
-      <Reveal><div className="feature box">
-        <div><span className="tag">Flagship, {flag.tag}</span><h2 style={{ margin: "8px 0 10px" }}>{flag.name}</h2><p className="mutedp">{flag.overview}</p><Tags a={flag.stack} />
-          <div className="cta" style={{ marginTop: 22 }}><Link className="btn primary" to={"/projects/" + flag.slug}>Read case study</Link><a className="btn" href={flag.repo} {...ext}>GitHub</a></div></div>
-        <dl className="facts">{flag.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      </div></Reveal>
-      <Sec k="live" title="Live demos" lead="Try these running in the browser.">
-        <div className="grid">{demos.map((p, i) => (
-          <Reveal key={p.slug} delay={i * 0.08}><div className="card spot" onMouseMove={spot}><span className="tag">{p.tag}</span><h3>{p.name}</h3><p>{p.short}</p>
-            <div className="cta" style={{ marginTop: 18 }}><a className="btn primary" href={p.demo} {...ext}>Open live demo</a><Link className="btn" to={"/projects/" + p.slug}>Case study</Link></div></div></Reveal>))}</div>
+      <PageHead title="Portfolio" lead="My flagship work, live demos and research in one place." />
+      <Reveal><div className="feature"><ProjectArt slug={flag.slug} /><div><span className="tag">Flagship, {flag.tag}</span><h2>{flag.name}</h2><p>{flag.overview}</p><Tags a={flag.stack} />
+        <div className="cta"><Link className="btn primary" to={"/projects/" + flag.slug}>Read case study</Link><a className="btn" href={flag.repo} {...ext}>GitHub</a></div></div></div></Reveal>
+      <Reveal><Facts a={flag.facts} /></Reveal>
+      <Sec title="Live demos" lead="Try these running in the browser." say="Two you can try right in the browser.">
+        <div className="demos">{demos.map((p, i) => <Reveal key={p.slug} delay={i * 0.08} className="cell"><div className="pcard"><ProjectArt slug={p.slug} /><div className="pbody"><span className="tag">{p.tag}</span><h3>{p.name}</h3><p>{p.short}</p>
+          <div className="cta"><a className="btn primary" href={p.demo} {...ext}>Open live demo</a><Link className="btn" to={"/projects/" + p.slug}>Case study</Link></div></div></div></Reveal>)}</div>
       </Sec>
-      <Sec k="research" title="Published research"><Reveal><div className="box"><span className="tag">{pub.event}</span><h3>{pub.title}</h3><p className="mutedp">{pub.where}</p><p className="cite">{pub.authors}</p></div></Reveal></Sec>
-      <Reveal><p className="all"><a href={GH} {...ext}>Browse all repositories on GitHub</a></p></Reveal>
+      <Sec title="Published research" say="Published research, and it's about video games."><Paper /></Sec>
+      <p className="all"><a href={GH} {...ext}>Browse all repositories on GitHub</a></p>
     </>
   );
 }
@@ -168,27 +195,26 @@ export function Portfolio() {
 export function Resume() {
   return (
     <>
-      <PageHead k="resume" title="Resume" lead="Software Engineering student specializing in applied Deep Learning, LLM integration and agentic workflows." />
-      <div className="cta"><a className="btn primary" href="/My_Resume.pdf" download>Download PDF</a><a className="btn" href="/My_Resume.pdf" {...ext}>Open in new tab</a></div>
-      <div className="resume">
-        <Reveal><div className="box"><h3>Experience</h3>{experience.map((e) => <div className="rrow" key={e.role + e.org}><div><b>{e.role}</b>, {e.org}</div><span>{e.when}</span><p>{e.text}</p></div>)}</div></Reveal>
-        <Reveal><div className="box"><h3>Education</h3>{edu.map(([a, b, c]) => <div className="rrow" key={a}><div><b>{a}</b>, {b}</div><span>{c}</span></div>)}</div></Reveal>
-        <Reveal><div className="box"><h3>Technical skills</h3>{Object.entries(skills).map(([k, v]) => <div className="rrow" key={k}><div><b>{k}</b></div><p>{v.join(", ")}</p></div>)}</div></Reveal>
-        <Reveal><div className="box"><h3>Projects</h3>{projects.map((p) => <div className="rrow" key={p.slug}><div><b>{p.name}</b></div><p>{p.short}</p></div>)}</div></Reveal>
-        <Reveal><div className="box"><h3>Publication</h3><p className="mutedp">{pub.authors}, "{pub.title}," {pub.event}.</p></div></Reveal>
+      <PageHead title="Resume" lead="Software Engineering student specializing in applied Deep Learning, LLM integration and agentic workflows."><div className="cta"><a className="btn primary" href="/My_Resume.pdf" download>Download PDF</a><a className="btn" href="/My_Resume.pdf" {...ext}>Open in new tab</a></div></PageHead>
+      <div className="sheet">
+        <section><h2>Experience</h2><div>{experience.map((e) => <div className="rrow" key={e.role + e.org}><h3>{e.role}, {e.org}</h3><span>{e.when}</span><p>{e.text}</p></div>)}</div></section>
+        <section><h2>Education</h2><div>{edu.map(([a, b, c]) => <div className="rrow" key={a}><h3>{a}</h3><span>{c}</span><p>{b}</p></div>)}</div></section>
+        <section><h2>Technical skills</h2><div>{Object.entries(skills).map(([k, v]) => <div className="rrow" key={k}><h3>{k}</h3><p>{v.join(", ")}</p></div>)}</div></section>
+        <section><h2>Projects</h2><div>{projects.map((p) => <div className="rrow" key={p.slug}><h3>{p.name}</h3><p>{p.short}</p></div>)}</div></section>
+        <section><h2>Publication</h2><div><p>{pub.authors}, "{pub.title}," {pub.event}.</p></div></section>
       </div>
     </>
   );
 }
 
 export function Services() {
+  const [pick, setPick] = useState(""), form = useRef(), { say } = useGame();
+  const choose = (t) => { setPick(t); form.current.scrollIntoView({ behavior: "smooth", block: "start" }); say(`${t}, got it. Tell me the rest below.`, "cheer"); };
   return (
     <>
-      <PageHead k="services" title="Services" />
-      <p className="role">I can build <Typer words={["LLM chatbots", "RAG pipelines", "agentic automations", "mobile apps", "full-stack products"]} /></p>
-      <div className="grid">{services.map(([t, d], i) => (
-        <Reveal key={t} delay={(i % 4) * 0.07}><div className="card spot" onMouseMove={spot}><span className="tag">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div></Reveal>))}</div>
-      <Sec k="request" title="Request a service" lead="Tell me about your project. Your request goes straight to my inbox."><Reveal><Form kind="request" /></Reveal></Sec>
+      <PageHead title="Services"><p className="role">I can build <Typer words={["LLM chatbots", "RAG pipelines", "agentic automations", "mobile apps", "full-stack products"]} /></p></PageHead>
+      <div className="shop">{services.map(([t, d], i) => <Reveal key={t} delay={i * 0.07} className="cell"><button type="button" aria-pressed={pick === t} onClick={() => choose(t)}><h3>{t}</h3><p>{d}</p><span>{pick === t ? "Selected" : "Request this"}</span></button></Reveal>)}</div>
+      <div ref={form} className="anchor"><Sec title="Request a service" lead="Tell me about your project. Your request goes straight to my inbox." say="A few details help: what you need, by when, and any links."><Form kind="request" service={pick} /></Sec></div>
     </>
   );
 }
@@ -197,17 +223,16 @@ export function Contact() {
   const items = [["Email", EMAIL, "mailto:" + EMAIL], ["GitHub", "Arslan-SoftwareEngineer", GH], ["LinkedIn", "muhammad-arslan-jaffer", LI], ["Based in", "Rawalpindi, Pakistan"]];
   return (
     <>
-      <PageHead k="contact" title="Contact" lead="Open to internships, research collaborations and AI projects. Email is the fastest way to reach me." />
-      <div className="grid">{items.map(([k, v, h], i) => (
-        <Reveal key={k} delay={i * 0.07}>{h
-          ? <a className="card spot" href={h} {...(k === "Email" ? {} : ext)} onMouseMove={spot}><span className="tag">{k}</span><h3>{v}</h3></a>
-          : <div className="card"><span className="tag">{k}</span><h3>{v}</h3></div>}</Reveal>))}</div>
-      <Sec k="message" title="Send a message"><Reveal><Form kind="contact" /></Reveal></Sec>
+      <PageHead title="Contact" lead="Open to internships, research collaborations and AI projects. Email is the fastest way to reach me." />
+      <div className="contact">
+        <dl className="ways">{items.map(([k, v, h]) => <div key={k}><dt>{k}</dt><dd>{h ? <a href={h} {...(k === "Email" ? {} : ext)}>{v}</a> : v}</dd></div>)}</dl>
+        <div><h2 className="small">Send a message</h2><Form kind="contact" /></div>
+      </div>
       <p className="all"><Link to="/services">Need a service? Request it here</Link></p>
     </>
   );
 }
 
 export function NotFound() {
-  return <><PageHead k="404" title="Page not found" lead="That page doesn't exist." /><Link className="btn primary" to="/">Back to home</Link></>;
+  return <div className="nf"><MiniMe pose="think" /><PageHead title="Page not found" lead="That page doesn't exist."><Link className="btn primary" to="/">Back to home</Link></PageHead></div>;
 }
