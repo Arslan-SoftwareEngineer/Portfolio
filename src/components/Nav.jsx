@@ -16,7 +16,7 @@ export default function Nav() {
   return (
     <header className="nav">
       <div className="bar">
-        <Link to="/" className="logo"><img src="/favicon_io/android-chrome-192x192.png" alt="" width="36" height="36" />arslan<b>.dev</b></Link>
+        <Link to="/" className="logo"><img src="/favicon.svg" alt="" width="36" height="36" />arslan<b>.dev</b></Link>
         <nav className={open ? "open" : ""} aria-label="Main">
           {places.map((p) => <Link key={p.to} to={p.to} className={on(p.to) ? "active" : ""} onClick={() => setOpen(false)}>{on(p.to) && <motion.u layoutId="ul" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}<span>{p.name}</span></Link>)}
         </nav>

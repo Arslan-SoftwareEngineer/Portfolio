@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import Icon from "./components/Icon.jsx";
 import World from "./components/World.jsx";
 import Terminal from "./components/Terminal.jsx";
 import Card, { Tilt } from "./components/Card.jsx";
@@ -41,7 +42,7 @@ export function Home() {
           <div>
             <p className="status"><i />Open to internships, collaborations and projects</p>
             <div className="stats">{stats.map(([n, l]) => <div key={l}><b><CountUp to={n} /></b><span>{l}</span></div>)}</div>
-            <div className="social"><a href={GH} {...ext}>GitHub</a><a href={LI} {...ext}>LinkedIn</a><a href={"mailto:" + EMAIL}>{EMAIL}</a></div>
+            <div className="social"><a href={GH} {...ext}><Icon name="GitHub" />GitHub</a><a href={LI} {...ext}><Icon name="LinkedIn" />LinkedIn</a><a href={"mailto:" + EMAIL}><Icon name="Email" />{EMAIL}</a></div>
           </div>
           <Terminal />
         </div>
@@ -225,7 +226,7 @@ export function Contact() {
     <>
       <PageHead title="Contact" lead="Open to internships, research collaborations and AI projects. Email is the fastest way to reach me." />
       <div className="contact">
-        <dl className="ways">{items.map(([k, v, h]) => <div key={k}><dt>{k}</dt><dd>{h ? <a href={h} {...(k === "Email" ? {} : ext)}>{v}</a> : v}</dd></div>)}</dl>
+        <dl className="ways">{items.map(([k, v, h]) => <div key={k}><i><Icon name={k} /></i><dt>{k}</dt><dd>{h ? <a href={h} {...(k === "Email" ? {} : ext)}>{v}</a> : v}</dd></div>)}</dl>
         <div><h2 className="small">Send a message</h2><Form kind="contact" /></div>
       </div>
       <p className="all"><Link to="/services">Need a service? Request it here</Link></p>
