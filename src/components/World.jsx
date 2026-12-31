@@ -70,8 +70,9 @@ export default function World() {
     const c = s.current, st = stage.current;
     const layers = [...world.current.querySelectorAll(".lay")].map((el) => [el, +el.dataset.f]);
     let raf = 0, last = 0, seen = true, nearId = null;
-    const size = () => { c.k = st.clientWidth < 700 ? 0.74 : Math.max(0.8, Math.min(1.12, st.clientHeight / 800)); c.vw = st.clientWidth; world.current.style.setProperty("--s", c.k); c.cam = null; };
+    const size = () => { if (!world.current) return; c.k = st.clientWidth < 700 ? 0.74 : Math.max(0.8, Math.min(1.12, st.clientHeight / 800)); c.vw = st.clientWidth; world.current.style.setProperty("--s", c.k); c.cam = null; };
     const tick = (t) => {
+      if (!world.current || !hero.current || !mm.current || !bub.current) return; // a last frame can land while the page is being swapped out
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
       let want = (keys.current.r ? RUN : 0) - (keys.current.l ? RUN : 0);
