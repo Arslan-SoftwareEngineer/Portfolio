@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useGame } from "../game.jsx";
 import { EMAIL, services } from "../data.js";
 const timelines = ["As soon as possible", "Within a month", "Flexible"];
 const enc = (d) => Object.keys(d).map((k) => encodeURIComponent(k) + "=" + encodeURIComponent(d[k])).join("&");
-export default function Form({ kind = "request" }) {
+export default function Form({ kind = "request", service = "" }) {
   const full = kind === "request";
+  const { say } = useGame();
+  const [pick, setPick] = useState(service);
+  useEffect(() => setPick(service), [service]);
   const [st, setSt] = useState("idle");
   const submit = async (e) => {
     e.preventDefault();
@@ -13,7 +17,7 @@ export default function Form({ kind = "request" }) {
       const data = Object.fromEntries(new FormData(f).entries());
       const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: enc({ "form-name": kind, ...data }) });
       if (!r.ok) throw new Error("failed");
-      f.reset(); setSt("done");
+      f.reset(); setSt("done"); say("Message received. Thank you!", "cheer");
     } catch { setSt("error"); }
   };
   if (st === "done") return (
@@ -30,7 +34,7 @@ export default function Form({ kind = "request" }) {
       </div>
       {full && (
         <div className="two">
-          <label>Service needed<select name="service" required defaultValue=""><option value="" disabled>Choose one</option>{services.map(([s]) => <option key={s}>{s}</option>)}<option>Something else</option></select></label>
+          <label>Service needed<select name="service" required value={pick} onChange={(e) => setPick(e.target.value)}><option value="" disabled>Choose one</option>{services.map(([s]) => <option key={s}>{s}</option>)}<option>Something else</option></select></label>
           <label>Timeline<select name="timeline" defaultValue={timelines[2]}>{timelines.map((s) => <option key={s}>{s}</option>)}</select></label>
         </div>
       )}
