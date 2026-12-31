@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useRef } from "react";
 
 /* Mini Arslan. To restyle him, change the colours in LOOK or the hair, glasses and shirt groups below.
-   Poses (idle, walk, jump, wave, point, cheer, think, type) are CSS animations keyed on data-pose. */
+   Poses (idle, walk, jump, wave, point, cheer, think) are CSS animations keyed on data-pose. */
 const LOOK = { skin: "#CE9168", skinShade: "#B0764F", hair: "#1D1B21", hairLight: "#3B3843", frame: "#8E8794", shirt: "#23272C", shirtLight: "#3A4148", jeans: "#47698C", jeansShade: "#365472", shoe: "#F4F6F2", accent: "#35DC9A" };
 
 const Arm = ({ side, x, watch }) => (
@@ -9,7 +9,7 @@ const Arm = ({ side, x, watch }) => (
     <g className={"fore fore-" + side} style={{ transformOrigin: `${x}px 122px` }}>
       <path d={`M${x} 118V138`} stroke={LOOK.skin} strokeWidth="9.5" strokeLinecap="round" />
       {watch && <><path d={`M${x - 5.5} 133h11`} stroke="#121417" strokeWidth="5" /><rect x={x - 3} y="130" width="6" height="6" rx="1.6" fill={LOOK.accent} /></>}
-      <circle cx={x} cy="142" r="6.2" fill={LOOK.skin} />
+      <path d={`M${x} 141l${side === "l" ? 5 : -5} 4.500`} stroke={LOOK.skin} strokeWidth="4.600" strokeLinecap="round" /><circle cx={x} cy="142.500" r="6.400" fill={LOOK.skin} />
     </g>
     <path d={`M${x} 104V119`} stroke={side === "l" ? LOOK.shirt : LOOK.shirtLight} strokeWidth="14" strokeLinecap="round" />
   </g>
@@ -70,7 +70,6 @@ const MiniMe = forwardRef(function MiniMe({ pose = "idle", className = "", title
             <path className="mouth" d="M51 81q9 7 18 0" stroke="#7C3B33" strokeWidth="2.800" strokeLinecap="round" />
             <path className="grin" d="M49 80h22q-2 10-11 10t-11-10z" fill="#7C3B33" /><path className="grin" d="M51 80h18l-1 3H52z" fill="#fff" />
           </g>
-          <g className="laptop"><path d="M32 150h56l-5-30H37z" fill="#1A2A2E" /><path d="M56 133l-5 4 5 4M64 133l5 4-5 4" stroke={LOOK.accent} strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" /><rect x="28" y="148" width="64" height="5" rx="2.500" fill="#B9C7C6" /></g>
         </g>
       </g>
     </svg>
