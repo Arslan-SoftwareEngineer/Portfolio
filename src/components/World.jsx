@@ -49,7 +49,7 @@ export default function World() {
   const { say, mark, done } = useGame();
   const iris = useIris(), nav = useNavigate();
   const stage = useRef(), world = useRef(), hero = useRef(), mm = useRef(), bub = useRef();
-  const s = useRef({ x: lastX ?? places[0].x, y: 0, vx: 0, vy: 0, dir: 1, cam: null, to: null, then: null, k: 1, vw: 0, engaged: false, until: 0, pose: "" });
+  const s = useRef({ x: lastX ?? places[0].x, y: 0, vx: 0, vy: 0, dir: 1, cam: null, to: null, then: null, k: 1, vw: 0, engaged: false, finger: null, until: 0, pose: "" });
   const keys = useRef({ l: false, r: false });
   const [near, setNear] = useState(null);
   const [open, setOpen] = useState(null);
@@ -77,6 +77,7 @@ export default function World() {
       const dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
       let want = (keys.current.r ? RUN : 0) - (keys.current.l ? RUN : 0);
       if (want) { c.to = null; c.then = null; }
+      else if (c.finger !== null) { c.to = Math.max(60, Math.min(W - 60, c.finger / c.k + c.cam)); c.then = null; } // follow a held finger
       if (c.to !== null) {
         const d = c.to - c.x;
         if (Math.abs(d) < 9) { const f = c.then; c.to = null; c.then = null; c.vx = 0; f && f(); }
@@ -95,7 +96,7 @@ export default function World() {
         }
         if (c.y <= 0) { c.y = 0; c.vy = 0; }
       }
-      const vw = c.vw / c.k, goal = Math.max(0, Math.min(W - vw, c.x - vw * (c.vw < 700 ? 0.42 : 0.4)));
+      const vw = c.vw / c.k, goal = Math.max(0, Math.min(W - vw, c.x - vw * (c.vw < 700 ? 0.5 : 0.4)));
       const cam0 = c.cam;
       c.cam = c.cam === null ? goal : c.cam + (goal - c.cam) * Math.min(1, dt * 5);
       if (cam0 === null || Math.abs(c.cam - cam0) > 0.01) {
@@ -119,7 +120,7 @@ export default function World() {
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     size();
     const ro = new ResizeObserver(size); ro.observe(st);
-    const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio > 0.35; if (!seen) { c.engaged = false; keys.current = { l: false, r: false }; } e.isIntersecting ? start() : stop(); }, { threshold: [0, 0.35] });
+    const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio > 0.35; if (!seen) { c.engaged = false; c.finger = null; keys.current = { l: false, r: false }; } e.isIntersecting ? start() : stop(); }, { threshold: [0, 0.35] });
     io.observe(st);
 
     const typing = (el) => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
@@ -133,12 +134,41 @@ export default function World() {
       else if (k === "enter" && live.current.near && !e.target.closest("button,a")) { const p = places.find((q) => q.to === live.current.near); if (p.to !== "/") { e.preventDefault(); live.current.enter(p); } }
     };
     const up = (e) => { const k = e.key.toLowerCase(); if (k === "arrowleft" || k === "a") keys.current.l = false; if (k === "arrowright" || k === "d") keys.current.r = false; };
-    const blur = () => { keys.current = { l: false, r: false }; };
+    const blur = () => { c.finger = null; keys.current = { l: false, r: false }; };
     addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", blur);
     return () => { stop(); ro.disconnect(); io.disconnect(); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", blur); };
   }, [jump]);
 
   useEffect(() => { if (!open) return; const id = setTimeout(() => setOpen(null), 7000); return () => clearTimeout(id); }, [open]);
+
+  // Touch: hold or drag anywhere on the scene and he follows your finger. Vertical swipes still scroll the page.
+  const drag = useRef(null);
+  const grab = (e) => {
+    if (e.pointerType === "mouse" || !e.isPrimary || e.target.closest(".pad,.bubble")) return;
+    const el = stage.current, r = el.getBoundingClientRect();
+    if (r.bottom - e.clientY > 330 * s.current.k) return;
+    drag.current = { x: e.clientX, left: r.left, on: false, id: setTimeout(() => follow(), 220) };
+    const follow = () => { const d = drag.current; if (!d) return; d.on = true; s.current.engaged = true; s.current.finger = d.x - d.left; };
+    drag.current.follow = follow;
+  };
+  const slide = (e) => {
+    const d = drag.current;
+    if (!d || !e.isPrimary) return;
+    const far = Math.abs(e.clientX - d.x) > 9;
+    if (d.on) { d.x = e.clientX; s.current.finger = d.x - d.left; } else if (far) { clearTimeout(d.id); d.x = e.clientX; d.follow(); }
+  };
+  const drop = (e) => {
+    const d = drag.current;
+    if (!d || !e.isPrimary) return;
+    clearTimeout(d.id); drag.current = null;
+    if (d.on) { s.current.finger = null; s.current.to = null; dragged.current = e.timeStamp; }
+  };
+  const dragged = useRef(-1e4);
+  const swallow = (e) => { if (e.timeStamp - dragged.current < 350) { e.preventDefault(); e.stopPropagation(); } }; // the click that ends a drag
+  const hold = (k) => {
+    const set = (on) => () => { keys.current[k] = on; if (on) s.current.engaged = true; };
+    return { onPointerDown: set(true), onPointerUp: set(false), onPointerCancel: set(false), onPointerLeave: set(false), onContextMenu: (e) => e.preventDefault(), onClick: (e) => { if (e.detail === 0) walk(s.current.x + (k === "r" ? 160 : -160)); } };
+  };
 
   const tap = (e) => {
     if (e.target.closest("a,button")) return;
@@ -156,13 +186,13 @@ export default function World() {
   const text = open ? null : here ? (here.to === "/" && touch() ? here.touch : here.say) : null;
 
   return (
-    <div className="stage" ref={stage} onClick={tap}>
+    <div className="stage" ref={stage} onClick={tap} onClickCapture={swallow} onPointerDown={grab} onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>
       <div className="orb" aria-hidden="true" />
       <div className="world" ref={world} style={{ width: W }}>
         <Scenery />
         {places.map((p) => p.to === "/"
           ? <div key={p.to} className="place" style={{ left: p.x - 150 }}><Building to="/" /></div>
-          : <a key={p.to} href={p.to} className={"place" + (near === p.to ? " near" : "")} style={{ left: p.x }} onClick={(e) => pick(e, p)} onFocus={(e) => { if (e.target.matches(":focus-visible")) walk(p.x); }}>
+          : <a key={p.to} href={p.to} draggable={false} className={"place" + (near === p.to ? " near" : "")} style={{ left: p.x }} onClick={(e) => pick(e, p)} onFocus={(e) => { if (e.target.matches(":focus-visible")) walk(p.x); }}>
               <Building to={p.to} /><span className="plate">{p.name}</span></a>)}
         {blocks.map((b) => (
           <button key={b.name} type="button" className={"block" + (opened.includes(b.name) ? " used" : "") + (open === b ? " hit" : "")} style={{ left: b.x, bottom: GROUND + BLOCK_Y }}
@@ -183,7 +213,11 @@ export default function World() {
           )}
         </AnimatePresence>
       </div>
-      <button type="button" className="jump" onClick={() => { s.current.engaged = true; jump(); }}>Jump</button>
+      <div className="pad">
+        <button type="button" aria-label="Walk left" {...hold("l")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7z" /></svg></button>
+        <button type="button" aria-label="Walk right" {...hold("r")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7z" /></svg></button>
+        <button type="button" className="jump" onPointerDown={() => { s.current.engaged = true; jump(); }} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) jump(); }}>Jump</button>
+      </div>
     </div>
   );
 }

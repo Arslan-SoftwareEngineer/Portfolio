@@ -1,6 +1,6 @@
 /* Everything the mini-me says lives here. Edit freely. */
 export const places = [
-  { to: "/", name: "Home", x: 250, say: "Hey, I'm Arslan. Walk me around with the arrow keys, or click any building.", touch: "Hey, I'm Arslan. Tap the ground to walk me around, or tap any building." },
+  { to: "/", name: "Home", x: 250, say: "Hey, I'm Arslan. Walk me around with the arrow keys, or click any building.", touch: "Hey, I'm Arslan. Use the arrows, or drag your finger and I'll follow." },
   { to: "/about", name: "About", x: 590, say: "This is home base. Come in and I'll tell you who I am." },
   { to: "/skills", name: "Skills", x: 960, say: "My workshop. Every tool I use is on the shelf in here." },
   { to: "/experience", name: "Experience", x: 1330, say: "Internships, leadership and a publication, floor by floor." },
@@ -33,7 +33,8 @@ export const tips = [
   "The sun and moon button changes the time of day in my world.",
   "Jump under the { } blocks on the home page to open my skill sets.",
   "The quest log at the top keeps track of what you've explored.",
-  "I run between pages with you. The dots down here are all stops."
+  "I run between pages with you. The dots down here are all stops.",
+  "You can also drag me along this path and drop me at a stop."
 ];
 
 export const quests = [
