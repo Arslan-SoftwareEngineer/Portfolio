@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import MiniMe from "./MiniMe.jsx";
 import { arrive, places, tips } from "../lines.js";
@@ -67,15 +67,35 @@ export default function Dock() {
     return () => clearTimeout(id);
   }, [line]);
 
-  const poke = () => { mark("hi"); say(tips[tip.current++ % tips.length], "cheer"); };
+  // Drag him along the path and drop him at a stop to go there.
+  const nav = useNavigate(), held = useRef(null);
+  const near = (v) => places.reduce((b, _, i) => (Math.abs(stop(i) - v) < Math.abs(stop(b) - v) ? i : b), 0);
+  const lift = (e) => { if (e.button) return; held.current = { x: e.clientX, on: false }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const carry = (e) => {
+    const h = held.current;
+    if (!h) return;
+    if (!h.on && Math.abs(e.clientX - h.x) > 8) { h.on = true; setBubble(null); act.current = "idle"; }
+    if (h.on) { h.v = Math.max(7, Math.min(93, (e.clientX / innerWidth) * 100)); x.set(h.v); setOver(near(h.v)); }
+  };
+  const letGo = (e) => {
+    const h = held.current;
+    held.current = null; setOver(null);
+    if (!h?.on) return;
+    moved.current = e.timeStamp;
+    const i = near(h.v);
+    if (e.type === "pointerup" && i !== idx) nav(places[i].to); else aim(scrollYProgress.get());
+  };
+  const [over, setOver] = useState(null), moved = useRef(-1e4);
+  const poke = (e) => {
+    if (e.timeStamp - moved.current < 350) return; mark("hi"); say(tips[tip.current++ % tips.length], "cheer"); };
   return (
     <motion.nav className="dock" aria-label="Path through the site" initial={false} animate={{ y: show ? 0 : 190 }} transition={{ type: "spring", stiffness: 140, damping: 22 }} inert={!show}>
       <div className="path" />
       {places.map((p, i) => (
-        <Link key={p.to} to={p.to} className={"stop" + (i === idx ? " on" : "") + (i < at ? " past" : "")} style={{ left: stop(i) + "vw" }} aria-current={i === idx ? "page" : undefined}><i /><span>{p.name}</span></Link>
+        <Link key={p.to} to={p.to} className={"stop" + (i === (over ?? idx) ? " on" : "") + (i < at ? " past" : "")} style={{ left: stop(i) + "vw" }} aria-current={i === idx ? "page" : undefined}><i /><span>{p.name}</span></Link>
       ))}
       <motion.div className="walker" style={{ x: left, "--vx": left }}>
-        <button type="button" onClick={poke} aria-label="Mini Arslan. Click for a tip"><span data-flip={flip}><MiniMe pose={pose} /></span></button>
+        <button type="button" onClick={poke} onPointerDown={lift} onPointerMove={carry} onPointerUp={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()} aria-label="Mini Arslan. Click for a tip, or drag to a stop"><span data-flip={flip}><MiniMe pose={pose} /></span></button>
         <AnimatePresence>
           {bubble && show && (
             <motion.div key={bubble.n} className="bubble" initial={{ opacity: 0, y: 12, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.22 }}>
