@@ -7,6 +7,8 @@ import { places, WORLD_W as W } from "../lines.js";
 import { skills } from "../data.js";
 import { useGame } from "../game.jsx";
 import { useIris } from "./Iris.jsx";
+import { preload } from "../pages.jsx";
+import { sleep } from "../sleep.js";
 
 const GROUND = 92, BLOCK_Y = 214, RUN = 390, DASH = 640, JUMP = 640, G = 1900;
 const blocks = Object.entries(skills).map(([name, items], i) => ({ name, items, x: [775, 1146, 1525, 1916, 2296][i] })).filter((b) => b.x);
@@ -15,7 +17,8 @@ const touch = () => matchMedia("(hover: none)").matches;
 const rnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 let lastX = null; // where he was standing when you left, so he is there when you come back
 
-const Scenery = memo(function Scenery() {
+/* The whole landscape is worked out once. Only the stretch near the screen is ever drawn: see Scenery. */
+const land = (() => {
   const r = rnd(7), peaks = [], hills = [], trees = [], code = [], stars = [];
   for (let x = -80; x < 2400; x += 190 + r() * 130) peaks.push([x, 170 + r() * 130, 190 + r() * 90]);
   for (let x = -100; x < 2900; x += 260 + r() * 80) hills.push([x, 70 + r() * 60, 230 + r() * 90]);
@@ -23,23 +26,31 @@ const Scenery = memo(function Scenery() {
   const near = (x) => places.some((p) => Math.abs(p.x - x) < 95);
   for (let row = 0; row < 4; row++) for (let x = 30 + (row % 3) * 26; x < W;) { const w = 24 + r() * 96; if (!near(x + w / 2)) code.push([x, 26 + row * 18, w, Math.floor(r() * 5)]); x += w + 14 + (r() > 0.8 ? 90 : 0); }
   for (let i = 0; i < 70; i++) stars.push([r() * 1900, r() * 420, 0.8 + r() * 1.6]);
+  return { peaks, hills, trees, code, stars };
+})();
+const STEP = 240, AHEAD = 480; // redraw every STEP of walking, and keep AHEAD ready on both sides
+const view = (cam, vw) => { const a = Math.floor(cam / STEP) * STEP; return { a: a - AHEAD, b: a + STEP + Math.ceil(vw / STEP) * STEP + AHEAD, cam: a, vw }; };
+
+const Scenery = memo(function Scenery({ v, flat }) {
+  // A far layer slides by at a fraction f of walking speed, so the part of it in view sits elsewhere.
+  const seen = (f, x, half) => { const k = flat ? 1 : f, from = v.cam * k - AHEAD, to = (v.cam + STEP) * k + v.b - v.a - AHEAD * 2; return x + half > from && x - half < to + AHEAD; };
   return (
     <>
-      <svg className="lay stars" data-f="0.03" width="1900" height="700" viewBox="0 -100 1900 700" aria-hidden="true">{stars.map(([x, y, s], i) => <circle key={i} cx={x} cy={y - 60} r={s} opacity={x < 860 ? 0.3 : 1} />)}</svg>
+      <svg className="lay stars" data-f="0.03" width="1900" height="700" viewBox="0 -100 1900 700" aria-hidden="true">{land.stars.map(([x, y, s]) => seen(0.03, x, 4) && <circle key={x} cx={x} cy={y - 60} r={s} opacity={x < 860 ? 0.3 : 1} />)}</svg>
       <svg className="lay" data-f="0.14" width="2400" height="420" viewBox="0 0 2400 420" aria-hidden="true">
-        {peaks.map(([x, h, w], i) => <g key={i}><path className="pk" d={`M${x - w} 420L${x - w * 0.35} ${420 - h * 0.62}L${x} ${420 - h}L${x + w * 0.42} ${420 - h * 0.55}L${x + w} 420z`} /><path className="pks" d={`M${x} ${420 - h}L${x + w * 0.42} ${420 - h * 0.55}L${x + w} 420H${x + w * 0.1}L${x - w * 0.06} ${420 - h * 0.5}z`} /><path className="snow" d={`M${x} ${420 - h}l${w * 0.17} ${h * 0.18}-${w * 0.1} -${h * 0.02}-${w * 0.07} ${h * 0.07}-${w * 0.08} -${h * 0.08}-${w * 0.05} ${h * 0.02}z`} /></g>)}
+        {land.peaks.map(([x, h, w]) => seen(0.14, x, w) && <g key={x}><path className="pk" d={`M${x - w} 420L${x - w * 0.35} ${420 - h * 0.62}L${x} ${420 - h}L${x + w * 0.42} ${420 - h * 0.55}L${x + w} 420z`} /><path className="pks" d={`M${x} ${420 - h}L${x + w * 0.42} ${420 - h * 0.55}L${x + w} 420H${x + w * 0.1}L${x - w * 0.06} ${420 - h * 0.5}z`} /><path className="snow" d={`M${x} ${420 - h}l${w * 0.17} ${h * 0.18}-${w * 0.1} -${h * 0.02}-${w * 0.07} ${h * 0.07}-${w * 0.08} -${h * 0.08}-${w * 0.05} ${h * 0.02}z`} /></g>)}
       </svg>
       <svg className="lay" data-f="0.38" width="2900" height="240" viewBox="0 0 2900 240" aria-hidden="true">
-        {hills.map(([x, h, w], i) => <ellipse key={i} className={i % 2 ? "hl2" : "hl1"} cx={x} cy="250" rx={w} ry={h + 50} />)}
+        {land.hills.map(([x, h, w], i) => seen(0.38, x, w) && <ellipse key={x} className={i % 2 ? "hl2" : "hl1"} cx={x} cy="250" rx={w} ry={h + 50} />)}
       </svg>
       <svg className="lay" data-f="0.8" width={W} height="240" viewBox={`0 0 ${W} 240`} aria-hidden="true">
-        {trees.map(([x, h, pine], i) => pine
-          ? <g key={i}><path className="trk" d={`M${x} 240v-30`} /><path className="tr" d={`M${x} ${230 - h * 1.25}l${h * 0.36} ${h * 0.62}h-${h * 0.14}l${h * 0.24} ${h * 0.5}h-${h * 0.92}l${h * 0.24}-${h * 0.5}h-${h * 0.14}z`} /></g>
-          : <g key={i}><path className="trk" d={`M${x} 240v-${h * 0.6}`} /><ellipse className="tr2" cx={x} cy={236 - h * 0.85} rx={h * 0.36} ry={h * 0.44} /></g>)}
+        {land.trees.map(([x, h, pine]) => seen(0.8, x, 60) && (pine
+          ? <g key={x}><path className="trk" d={`M${x} 240v-30`} /><path className="tr" d={`M${x} ${230 - h * 1.25}l${h * 0.36} ${h * 0.62}h-${h * 0.14}l${h * 0.24} ${h * 0.5}h-${h * 0.92}l${h * 0.24}-${h * 0.5}h-${h * 0.14}z`} /></g>
+          : <g key={x}><path className="trk" d={`M${x} 240v-${h * 0.6}`} /><ellipse className="tr2" cx={x} cy={236 - h * 0.85} rx={h * 0.36} ry={h * 0.44} /></g>))}
       </svg>
       <svg className="ground" width={W} height={GROUND} viewBox={`0 0 ${W} ${GROUND}`} aria-hidden="true">
         <rect width={W} height={GROUND} className="soil" /><rect width={W} height="11" className="turf" />
-        {code.map(([x, y, w, c], i) => <rect key={i} x={x} y={y} width={w} height="7" rx="3.500" className={"c" + c} />)}
+        {land.code.map(([x, y, w, c]) => seen(1, x, w) && <rect key={x + "-" + y} x={x} y={y} width={w} height="7" rx="3.500" className={"c" + c} />)}
       </svg>
     </>
   );
@@ -52,6 +63,8 @@ export default function World() {
   const s = useRef({ x: lastX ?? places[0].x, y: 0, vx: 0, vy: 0, dir: 1, cam: null, to: null, then: null, k: 1, vw: 0, engaged: false, finger: null, until: 0, pose: "" });
   const keys = useRef({ l: false, r: false }), wake = useRef(() => {});
   const [near, setNear] = useState(null);
+  const [flat] = useState(still);
+  const [v, setV] = useState(() => { const vw = innerWidth / (innerWidth < 700 ? 0.74 : 0.8); return view(Math.max(0, Math.min(W - vw, s.current.x - vw * 0.5)), vw); });
   const [open, setOpen] = useState(null);
   const opened = Array.isArray(done.blocks) ? done.blocks : [];
 
@@ -69,13 +82,14 @@ export default function World() {
   useEffect(() => {
     const c = s.current, st = stage.current;
     const layers = [...world.current.querySelectorAll(".lay")].map((el) => [el, +el.dataset.f]);
-    const flat = still();
-    let raf = 0, last = 0, seen = true, shown = true, nearId = null, bw = 0, bubAt = "", tail = "";
+    let slow = 0, fast = 0, prev = v,  raf = 0, last = 0, seen = true, shown = true, nearId = null, bw = 0, bubAt = "", tail = "";
     const size = () => { if (!world.current) return; c.k = st.clientWidth < 700 ? 0.74 : Math.max(0.8, Math.min(1.12, st.clientHeight / 800)); c.vw = st.clientWidth; world.current.style.setProperty("--s", c.k); c.cam = null; };
     const tick = (t) => {
       if (!world.current || !hero.current || !mm.current || !bub.current) return; // a last frame can land while the page is being swapped out
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
+      const gap = last ? t - last : 0, dt = Math.min(0.034, gap / 1000 || 0.016); last = t;
+      // A device that can't keep up gets a calmer town: decoration stops, walking stays.
+      if (gap > 30 && gap < 400) { if (++slow > 45) document.documentElement.dataset.calm = ""; } else if (gap && ++fast > 90) { slow = fast = 0; }
       let want = (keys.current.r ? RUN : 0) - (keys.current.l ? RUN : 0);
       if (want) { c.to = null; c.then = null; }
       else if (c.finger !== null) { c.to = Math.max(60, Math.min(W - 60, c.finger / c.k + c.cam)); c.then = null; } // follow a held finger
@@ -102,6 +116,8 @@ export default function World() {
       c.cam = c.cam === null ? goal : c.cam + (goal - c.cam) * Math.min(1, dt * 5);
       if (cam0 === null || Math.abs(c.cam - cam0) > 0.01) {
         world.current.style.transform = `scale(${c.k}) translate3d(${-c.cam}px,0,0)`;
+        const n = view(c.cam, c.vw / c.k);
+        if (n.a !== prev.a || n.b !== prev.b) setV(prev = n);
         for (const [el, f] of layers) el.style.transform = `translate3d(${flat ? 0 : c.cam * (1 - f)}px,0,0)`;
       }
       if (x0 !== c.x || c.vy || cam0 === null || c.pose === "jump") {
@@ -115,7 +131,7 @@ export default function World() {
       const pose = c.y ? "jump" : Math.abs(c.vx) > 30 ? "walk" : t < c.until ? "cheer" : nearId === "/" || !nearId ? "idle" : "point";
       if (pose !== c.pose) { c.pose = pose; mm.current.dataset.pose = pose; }
       const n = places.find((p) => Math.abs(p.x - c.x) < 105)?.to ?? null;
-      if (n !== nearId) { nearId = n; setNear(n); return; }
+      if (n !== nearId) { nearId = n; setNear(n); if (n) preload(n); return; }
       // Nothing left to move: stop until the visitor does something. wake() starts it again.
       if (!want && !c.vx && !c.vy && !c.y && c.to === null && c.finger === null && pose === c.pose && t >= c.until && Math.abs(goal - c.cam) < 0.05) stop();
     };
@@ -142,7 +158,7 @@ export default function World() {
     const blur = () => { c.finger = null; keys.current = { l: false, r: false }; };
     addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", blur);
     return () => { stop(); shown = false; ro.disconnect(); rb.disconnect(); io.disconnect(); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", blur); };
-  }, [jump]);
+  }, [jump, flat]);
 
   useEffect(() => { if (!open) return; const id = setTimeout(() => setOpen(null), 7000); return () => clearTimeout(id); }, [open]);
 
@@ -194,13 +210,13 @@ export default function World() {
     <div className="stage" ref={stage} onClick={tap} onClickCapture={swallow} onPointerDown={grab} onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>
       <div className="orb" aria-hidden="true" />
       <div className="world" ref={world} style={{ width: W }}>
-        <Scenery />
+        <Scenery v={v} flat={flat} />
         {places.map((p) => p.to === "/"
-          ? <div key={p.to} className="place" style={{ left: p.x - 150 }}><Building to="/" /></div>
+          ? <div key={p.to} className="place" style={{ left: p.x - 150 }}>{v.a < p.x + 150 && <Building to="/" />}</div>
           : <a key={p.to} href={p.to} draggable={false} className={"place" + (near === p.to ? " near" : "")} style={{ left: p.x }} onClick={(e) => pick(e, p)} onFocus={(e) => { if (e.target.matches(":focus-visible")) walk(p.x); }}>
-              <Building to={p.to} /><span className="plate">{p.name}</span></a>)}
+              {p.x + 150 > v.a && p.x - 150 < v.b && <Building to={p.to} />}<span className="plate">{p.name}</span></a>)}
         {blocks.map((b) => (
-          <button key={b.name} type="button" className={"block" + (opened.includes(b.name) ? " used" : "") + (open === b ? " hit" : "")} style={{ left: b.x, bottom: GROUND + BLOCK_Y }}
+          <button key={b.name} ref={sleep} type="button" className={"block" + (opened.includes(b.name) ? " used" : "") + (open === b ? " hit" : "")} style={{ left: b.x, bottom: GROUND + BLOCK_Y }}
             aria-label={"Open skill block: " + b.name} onClick={() => (still() ? pop(b) : walk(b.x, jump))}><span aria-hidden="true">{"{ }"}</span></button>
         ))}
         <div className="hero-me" ref={hero} data-flip="1">

@@ -26,7 +26,7 @@ const drawn = {
 export default function SkillIcon({ name }) {
   return (
     <span className="sic" aria-hidden="true">
-      {logos[name] ? <img src={`/logos/${logos[name]}.svg`} alt="" /> : <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.900" strokeLinecap="round" strokeLinejoin="round">{drawn[name] || <circle cx="12" cy="12" r="7" />}</svg>}
+      {logos[name] ? <img src={`/logos/${logos[name]}.svg`} alt="" width="36" height="36" loading="lazy" decoding="async" /> : <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.900" strokeLinecap="round" strokeLinejoin="round">{drawn[name] || <circle cx="12" cy="12" r="7" />}</svg>}
     </span>
   );
 }
