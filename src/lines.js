@@ -18,7 +18,7 @@ export const arrive = {
   "/about": "Welcome in. That's the real me on the card. Flip it to see who you're talking to.",
   "/skills": "Pick any item and I'll tell you where I've used it.",
   "/experience": "Scroll and I'll walk you through it, newest first.",
-  "/projects": "Six builds. Filter them or open one for its case study.",
+  "/projects": "Nine builds. Filter them or open one for its case study.",
   "/portfolio": "Start with Parwarish.ai. It's my final year project and the biggest thing here.",
   "/resume": "One click gets you the PDF. The full text is below it.",
   "/services": "Choose what you need and I'll fill in the first field for you.",

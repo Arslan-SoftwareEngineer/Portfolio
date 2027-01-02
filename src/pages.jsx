@@ -203,7 +203,7 @@ export function Portfolio() {
       <Reveal><div className="feature"><ProjectArt slug={flag.slug} /><div><span className="tag">Flagship, {flag.tag}</span><h2>{flag.name}</h2><p>{flag.overview}</p><Tags a={flag.stack} />
         <div className="cta"><Link className="btn primary" to={"/projects/" + flag.slug}>Read case study</Link><Out a={flag.demos} /><Out a={flag.repos} /></div></div></div></Reveal>
       <Reveal><Facts a={flag.facts} /></Reveal>
-      <Sec title="Live demos" lead="Try these running in the browser." say="Two you can try right in the browser.">
+      <Sec title="Live demos" lead="Try these running in the browser." say="These you can try right in the browser.">
         <div className="demos">{demos.map((p, i) => <Reveal key={p.slug} delay={i * 0.08} className="cell"><div className="pcard"><ProjectArt slug={p.slug} /><div className="pbody"><span className="tag">{p.tag}</span><h3>{p.name}</h3><p>{p.short}</p>
           <div className="cta"><Out a={p.demos} primary /><Link className="btn" to={"/projects/" + p.slug}>Case study</Link></div></div></div></Reveal>)}</div>
       </Sec>
