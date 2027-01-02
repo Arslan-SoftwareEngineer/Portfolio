@@ -1,6 +1,10 @@
 import { sleep } from "../sleep.js";
+import { useNear } from "../load.jsx";
 /* One small animated scene per project. New project without a scene gets the generic one. */
-const S = ({ bg, children }) => <svg ref={sleep} viewBox="0 0 400 220" className="art" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><rect width="400" height="220" fill={bg} />{children}</svg>;
+const S = ({ bg, children }) => {
+  const [ref, near] = useNear("400px"); // the plain backdrop holds the place until the scene is about to be seen
+  return <svg ref={(el) => { ref.current = el; return sleep(el); }} viewBox="0 0 400 220" className="art" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><rect width="400" height="220" fill={bg} />{near && children}</svg>;
+};
 const kid = (x, y, r, c) => <g key={x}><path d={`M${x - r * 1.300} ${y + r * 3.200}q0-${r * 2.100} ${r * 1.300}-${r * 2.100}t${r * 1.300} ${r * 2.100}z`} fill={c} /><circle cx={x} cy={y} r={r} fill="#F2C9A5" /><path d={`M${x - r} ${y - 1}a${r} ${r} 0 0 1 ${r * 2} 0q-${r}-${r * 0.7}-${r * 2} 0z`} fill="#3A2A26" /></g>;
 const art = {
   "parwarish-ai": () => <S bg="#F4B65F">

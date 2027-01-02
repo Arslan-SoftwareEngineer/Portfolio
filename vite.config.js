@@ -37,6 +37,22 @@ const headers = (html) => {
 `;
 };
 
+/* Each page is a separate file. This tells the browser which ones the address needs before the app has even started.
+   Naming every page here also lets public/sw.js save them all. */
+const early = (bundle) => {
+  const chunks = Object.values(bundle).filter((c) => c.type === "chunk"), entry = chunks.find((c) => c.isEntry);
+  const needs = (c, out = new Set()) => { if (!out.has(c.fileName)) { out.add(c.fileName); c.imports.forEach((i) => bundle[i] && needs(bundle[i], out)); } return out; };
+  const ready = needs(entry), pages = {}, parts = new Set();
+  for (const c of chunks) {
+    const m = /src\/pages\/(home\/)?(\w+)\.jsx$/.exec(c.facadeModuleId || "");
+    if (!m) continue;
+    const files = [...needs(c)].filter((f) => !ready.has(f)).map((f) => "/" + f);
+    if (m[1]) files.forEach((f) => parts.add(f));
+    else pages[m[2] === "Home" ? "/" : m[2] === "ProjectPage" ? "/projects/" : "/" + m[2].toLowerCase()] = files;
+  }
+  return `(function(p,parts){var a=location.pathname;(p[a]||(a.indexOf("/projects/")?p["/notfound"]:p["/projects/"])).forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.href=f;document.head.appendChild(l)})})(${JSON.stringify(pages)},${JSON.stringify([...parts])})`;
+};
+
 const netlify = () => ({
   name: "netlify-output",
   apply: "build",
@@ -44,9 +60,12 @@ const netlify = () => ({
   transformIndexHtml: {
     order: "post",
     // Fetch the two fonts every page uses straight away, instead of after the stylesheet has been read.
-    handler: (_, { bundle }) => Object.keys(bundle)
-      .filter((f) => /(figtree|kode-mono)-latin-wght-normal-.*\.woff2$/.test(f))
-      .map((f) => ({ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", href: "/" + f, crossorigin: "" }, injectTo: "head-prepend" })),
+    handler: (_, { bundle }) => [
+      ...Object.keys(bundle)
+        .filter((f) => /(figtree|kode-mono)-latin-wght-normal-.*\.woff2$/.test(f))
+        .map((f) => ({ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", href: "/" + f, crossorigin: "" }, injectTo: "head-prepend" })),
+      { tag: "script", children: early(bundle), injectTo: "head" },
+    ],
   },
   generateBundle(_, bundle) {
     this.emitFile({ type: "asset", fileName: "_headers", source: headers(String(bundle["index.html"].source)) });

@@ -1,7 +1,13 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# Every page address opens the app. One visitor can ask for 300 pages a minute; beyond that Netlify answers "too many requests".
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+  [redirects.rate_limit]
+    window_limit = 300
+    window_size = 60
+    aggregate_by = ["ip", "domain"]

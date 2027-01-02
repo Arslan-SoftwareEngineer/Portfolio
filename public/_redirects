@@ -1,2 +1,13 @@
-/assets/*  /index.html  404
-/*  /index.html  200
+# A missing file is an error, not the home page.
+/assets/*  /gone.txt  404
+# Addresses that only attack scanners ask for get a tiny answer instead of the whole site.
+/wp-admin/*  /gone.txt  404
+/wp-content/*  /gone.txt  404
+/wp-includes/*  /gone.txt  404
+/wp-login.php  /gone.txt  404
+/xmlrpc.php  /gone.txt  404
+/phpmyadmin/*  /gone.txt  404
+/cgi-bin/*  /gone.txt  404
+/.env  /gone.txt  404
+/.git/*  /gone.txt  404
+# Every other address is a page of the site: see netlify.toml.
