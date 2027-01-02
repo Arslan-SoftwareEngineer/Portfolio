@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
+import { sleep } from "../sleep.js";
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function Typer({ words, speed = 70 }) {
-  const [t, setT] = useState(reduce() ? words[0] : "");
+  const [t, setT] = useState(reduce() ? words[0] : ""), el = useRef();
+  useEffect(() => sleep(el.current), []);
   useEffect(() => {
     if (reduce()) return;
     let id, i = 0, n = 0, del = false;
     const tick = () => {
+      if (el.current?.hasAttribute("data-off")) { id = setTimeout(tick, 400); return; } // off screen
       const w = words[i % words.length];
       if (!del) {
         n++; setT(w.slice(0, n));
@@ -21,7 +24,7 @@ export function Typer({ words, speed = 70 }) {
     id = setTimeout(tick, 500);
     return () => clearTimeout(id);
   }, []);
-  return <span className="typer">{t}<i className="caret" /></span>;
+  return <span className="typer" ref={el}>{t}<i className="caret" /></span>;
 }
 export function CountUp({ to }) {
   const ref = useRef(), show = useInView(ref, { once: true });

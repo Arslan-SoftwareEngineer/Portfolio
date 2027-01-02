@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arslan-softwareengineer.netlify.app/sitemap.xml

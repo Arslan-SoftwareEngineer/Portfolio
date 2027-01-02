@@ -92,7 +92,7 @@ export default function Dock() {
     <motion.nav className="dock" aria-label="Path through the site" initial={false} animate={{ y: show ? 0 : 190 }} transition={{ type: "spring", stiffness: 140, damping: 22 }} inert={!show}>
       <div className="path" />
       {places.map((p, i) => (
-        <Link key={p.to} to={p.to} className={"stop" + (i === (over ?? idx) ? " on" : "") + (i < at ? " past" : "")} style={{ left: stop(i) + "vw" }} aria-current={i === idx ? "page" : undefined}><i /><span>{p.name}</span></Link>
+        <Link key={p.to} to={p.to} aria-label={p.name} className={"stop" + (i === (over ?? idx) ? " on" : "") + (i < at ? " past" : "")} style={{ left: stop(i) + "vw" }} aria-current={i === idx ? "page" : undefined}><i /><span>{p.name}</span></Link>
       ))}
       <motion.div className="walker" style={{ x: left, "--vx": left }}>
         <button type="button" onClick={poke} onPointerDown={lift} onPointerMove={carry} onPointerUp={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()} aria-label="Mini Arslan. Click for a tip, or drag to a stop"><span data-flip={flip}><MiniMe pose={pose} /></span></button>

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef } from "react";
+import { sleep } from "../sleep.js";
 
 /* Mini Arslan. To restyle him, change the colours in LOOK or the hair, glasses and shirt groups below.
    Poses (idle, walk, jump, wave, point, cheer, think) are CSS animations keyed on data-pose. */
@@ -25,6 +26,16 @@ const Leg = ({ side, x }) => (
 const MiniMe = forwardRef(function MiniMe({ pose = "idle", className = "", title }, ref) {
   const eyes = useRef(), own = useRef();
   const svg = ref || own;
+  useEffect(() => { // pause off screen, and blink now and then (a timer, because a CSS loop would redraw him on every frame)
+    const el = svg.current, wake = sleep(el), calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let shut = 0;
+    const id = setInterval(() => {
+      if (calm.matches || document.hidden || el.hasAttribute("data-off")) return;
+      el.setAttribute("data-blink", "");
+      shut = setTimeout(() => el.removeAttribute("data-blink"), 130);
+    }, 4600);
+    return () => { wake(); clearInterval(id); clearTimeout(shut); };
+  }, [svg]);
   useEffect(() => { // his eyes follow the pointer
     if (!matchMedia("(hover: hover)").matches) return;
     let raf = 0;
