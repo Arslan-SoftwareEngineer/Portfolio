@@ -50,7 +50,7 @@ export default function World() {
   const iris = useIris(), nav = useNavigate();
   const stage = useRef(), world = useRef(), hero = useRef(), mm = useRef(), bub = useRef();
   const s = useRef({ x: lastX ?? places[0].x, y: 0, vx: 0, vy: 0, dir: 1, cam: null, to: null, then: null, k: 1, vw: 0, engaged: false, finger: null, until: 0, pose: "" });
-  const keys = useRef({ l: false, r: false });
+  const keys = useRef({ l: false, r: false }), wake = useRef(() => {});
   const [near, setNear] = useState(null);
   const [open, setOpen] = useState(null);
   const opened = Array.isArray(done.blocks) ? done.blocks : [];
@@ -61,15 +61,16 @@ export default function World() {
     lastX = p.x;
     iris(p.to, r.left + r.width / 2, r.top + r.height / 2);
   }, [iris]);
-  const walk = useCallback((x, then) => { Object.assign(s.current, { to: Math.max(60, Math.min(W - 60, x)), then, engaged: true }); }, []);
-  const jump = useCallback(() => { const c = s.current; if (c.y === 0 && c.vy === 0) c.vy = JUMP; }, []);
+  const walk = useCallback((x, then) => { Object.assign(s.current, { to: Math.max(60, Math.min(W - 60, x)), then, engaged: true }); wake.current(); }, []);
+  const jump = useCallback(() => { const c = s.current; if (c.y === 0 && c.vy === 0) c.vy = JUMP; wake.current(); }, []);
   const pop = useCallback((b) => { setOpen(b); mark("blocks", b.name); }, [mark]);
   const live = useRef({}); live.current = { enter, pop, near };
 
   useEffect(() => {
     const c = s.current, st = stage.current;
     const layers = [...world.current.querySelectorAll(".lay")].map((el) => [el, +el.dataset.f]);
-    let raf = 0, last = 0, seen = true, nearId = null;
+    const flat = still();
+    let raf = 0, last = 0, seen = true, shown = true, nearId = null, bw = 0, bubAt = "", tail = "";
     const size = () => { if (!world.current) return; c.k = st.clientWidth < 700 ? 0.74 : Math.max(0.8, Math.min(1.12, st.clientHeight / 800)); c.vw = st.clientWidth; world.current.style.setProperty("--s", c.k); c.cam = null; };
     const tick = (t) => {
       if (!world.current || !hero.current || !mm.current || !bub.current) return; // a last frame can land while the page is being swapped out
@@ -101,26 +102,30 @@ export default function World() {
       c.cam = c.cam === null ? goal : c.cam + (goal - c.cam) * Math.min(1, dt * 5);
       if (cam0 === null || Math.abs(c.cam - cam0) > 0.01) {
         world.current.style.transform = `scale(${c.k}) translate3d(${-c.cam}px,0,0)`;
-        const flat = still();
         for (const [el, f] of layers) el.style.transform = `translate3d(${flat ? 0 : c.cam * (1 - f)}px,0,0)`;
       }
       if (x0 !== c.x || c.vy || cam0 === null || c.pose === "jump") {
         hero.current.style.transform = `translate3d(${c.x}px,${-c.y}px,0) translateX(-50%)`;
         hero.current.dataset.flip = c.dir;
       }
-      const sx = (c.x - c.cam) * c.k, bw = bub.current.offsetWidth, bx = Math.max(12, Math.min(c.vw - bw - 12, sx - bw / 2));
-      bub.current.style.transform = `translate3d(${bx}px,${-(GROUND + 158 + c.y) * c.k}px,0)`;
-      bub.current.style.setProperty("--tail", Math.max(22, Math.min(bw - 22, sx - bx)) + "px");
+      const sx = (c.x - c.cam) * c.k, bx = Math.max(12, Math.min(c.vw - bw - 12, sx - bw / 2));
+      const at = `translate3d(${bx.toFixed(1)}px,${(-(GROUND + 158 + c.y) * c.k).toFixed(1)}px,0)`, tl = Math.max(22, Math.min(bw - 22, sx - bx)).toFixed(1) + "px";
+      if (at !== bubAt) bub.current.style.transform = bubAt = at;
+      if (tl !== tail) bub.current.style.setProperty("--tail", tail = tl);
       const pose = c.y ? "jump" : Math.abs(c.vx) > 30 ? "walk" : t < c.until ? "cheer" : nearId === "/" || !nearId ? "idle" : "point";
       if (pose !== c.pose) { c.pose = pose; mm.current.dataset.pose = pose; }
       const n = places.find((p) => Math.abs(p.x - c.x) < 105)?.to ?? null;
-      if (n !== nearId) { nearId = n; setNear(n); }
+      if (n !== nearId) { nearId = n; setNear(n); return; }
+      // Nothing left to move: stop until the visitor does something. wake() starts it again.
+      if (!want && !c.vx && !c.vy && !c.y && c.to === null && c.finger === null && pose === c.pose && t >= c.until && Math.abs(goal - c.cam) < 0.05) stop();
     };
-    const start = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+    const start = () => { if (!raf && shown) { last = 0; raf = requestAnimationFrame(tick); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    wake.current = start;
     size();
-    const ro = new ResizeObserver(size); ro.observe(st);
-    const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio > 0.35; if (!seen) { c.engaged = false; c.finger = null; keys.current = { l: false, r: false }; } e.isIntersecting ? start() : stop(); }, { threshold: [0, 0.35] });
+    const ro = new ResizeObserver(() => { size(); start(); }); ro.observe(st);
+    const rb = new ResizeObserver(() => { if (bub.current) { bw = bub.current.offsetWidth; start(); } }); rb.observe(bub.current);
+    const io = new IntersectionObserver(([e]) => { seen = e.intersectionRatio > 0.35; if (!seen) { c.engaged = false; c.finger = null; keys.current = { l: false, r: false }; } shown = e.isIntersecting; st.toggleAttribute("data-off", !shown); shown ? start() : stop(); }, { threshold: [0, 0.35] });
     io.observe(st);
 
     const typing = (el) => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
@@ -128,15 +133,15 @@ export default function World() {
       if (!seen || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
       const k = e.key.toLowerCase(), free = document.activeElement === document.body || st.contains(document.activeElement);
       if (!free) return;
-      if (k === "arrowleft" || k === "a") { keys.current.l = true; c.engaged = true; e.preventDefault(); }
-      else if (k === "arrowright" || k === "d") { keys.current.r = true; c.engaged = true; e.preventDefault(); }
+      if (k === "arrowleft" || k === "a") { keys.current.l = true; c.engaged = true; start(); e.preventDefault(); }
+      else if (k === "arrowright" || k === "d") { keys.current.r = true; c.engaged = true; start(); e.preventDefault(); }
       else if (c.engaged && (k === "arrowup" || k === "w" || (k === " " && !e.target.closest("button,a")))) { jump(); e.preventDefault(); }
       else if (k === "enter" && live.current.near && !e.target.closest("button,a")) { const p = places.find((q) => q.to === live.current.near); if (p.to !== "/") { e.preventDefault(); live.current.enter(p); } }
     };
     const up = (e) => { const k = e.key.toLowerCase(); if (k === "arrowleft" || k === "a") keys.current.l = false; if (k === "arrowright" || k === "d") keys.current.r = false; };
     const blur = () => { c.finger = null; keys.current = { l: false, r: false }; };
     addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", blur);
-    return () => { stop(); ro.disconnect(); io.disconnect(); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", blur); };
+    return () => { stop(); shown = false; ro.disconnect(); rb.disconnect(); io.disconnect(); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", blur); };
   }, [jump]);
 
   useEffect(() => { if (!open) return; const id = setTimeout(() => setOpen(null), 7000); return () => clearTimeout(id); }, [open]);
@@ -148,14 +153,14 @@ export default function World() {
     const el = stage.current, r = el.getBoundingClientRect();
     if (r.bottom - e.clientY > 330 * s.current.k) return;
     drag.current = { x: e.clientX, left: r.left, on: false, id: setTimeout(() => follow(), 220) };
-    const follow = () => { const d = drag.current; if (!d) return; d.on = true; s.current.engaged = true; s.current.finger = d.x - d.left; };
+    const follow = () => { const d = drag.current; if (!d) return; d.on = true; s.current.engaged = true; s.current.finger = d.x - d.left; wake.current(); };
     drag.current.follow = follow;
   };
   const slide = (e) => {
     const d = drag.current;
     if (!d || !e.isPrimary) return;
     const far = Math.abs(e.clientX - d.x) > 9;
-    if (d.on) { d.x = e.clientX; s.current.finger = d.x - d.left; } else if (far) { clearTimeout(d.id); d.x = e.clientX; d.follow(); }
+    if (d.on) { d.x = e.clientX; s.current.finger = d.x - d.left; wake.current(); } else if (far) { clearTimeout(d.id); d.x = e.clientX; d.follow(); }
   };
   const drop = (e) => {
     const d = drag.current;
@@ -166,7 +171,7 @@ export default function World() {
   const dragged = useRef(-1e4);
   const swallow = (e) => { if (e.timeStamp - dragged.current < 350) { e.preventDefault(); e.stopPropagation(); } }; // the click that ends a drag
   const hold = (k) => {
-    const set = (on) => () => { keys.current[k] = on; if (on) s.current.engaged = true; };
+    const set = (on) => () => { keys.current[k] = on; if (on) { s.current.engaged = true; wake.current(); } };
     return { onPointerDown: set(true), onPointerUp: set(false), onPointerCancel: set(false), onPointerLeave: set(false), onContextMenu: (e) => e.preventDefault(), onClick: (e) => { if (e.detail === 0) walk(s.current.x + (k === "r" ? 160 : -160)); } };
   };
 

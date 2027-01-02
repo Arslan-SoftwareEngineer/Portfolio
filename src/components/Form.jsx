@@ -29,8 +29,8 @@ export default function Form({ kind = "request", service = "" }) {
     <form className="form box" onSubmit={submit}>
       <p className="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabIndex="-1" autoComplete="off" /></label></p>
       <div className="two">
-        <label>Your name<input name="name" required autoComplete="name" /></label>
-        <label>Your email<input type="email" name="email" required autoComplete="email" /></label>
+        <label>Your name<input name="name" maxLength={120} required autoComplete="name" /></label>
+        <label>Your email<input type="email" name="email" maxLength={254} required autoComplete="email" /></label>
       </div>
       {full && (
         <div className="two">
@@ -38,8 +38,8 @@ export default function Form({ kind = "request", service = "" }) {
           <label>Timeline<select name="timeline" defaultValue={timelines[2]}>{timelines.map((s) => <option key={s}>{s}</option>)}</select></label>
         </div>
       )}
-      <label>Subject<input name="subject" required /></label>
-      <label>Message<textarea name="message" rows="6" required placeholder={full ? "Describe what you need, any deadlines and relevant links." : "How can I help?"} /></label>
+      <label>Subject<input name="subject" maxLength={200} required /></label>
+      <label>Message<textarea name="message" rows="6" maxLength={5000} required placeholder={full ? "Describe what you need, any deadlines and relevant links." : "How can I help?"} /></label>
       <button className="btn primary" type="submit" disabled={st === "sending"}>{st === "sending" ? "Sending..." : full ? "Send request" : "Send message"}</button>
       {st === "error" && <p className="err" role="alert">That didn't send. Please email me directly at <a href={"mailto:" + EMAIL}>{EMAIL}</a>.</p>}
     </form>

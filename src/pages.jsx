@@ -11,6 +11,7 @@ import MiniMe from "./components/MiniMe.jsx";
 import Reveal from "./components/Reveal.jsx";
 import Form from "./components/Form.jsx";
 import { useGame } from "./game.jsx";
+import { sleep } from "./sleep.js";
 import { Typer, CountUp } from "./components/Typer.jsx";
 import { GH, LI, EMAIL, roles, bio, passion, goals, pillars, stats, services, projects, experience, skills, soft, edu, pub } from "./data.js";
 const ext = { target: "_blank", rel: "noopener" };
@@ -22,13 +23,13 @@ const Sec = ({ title, lead, say, children, className = "" }) => (
 );
 const Out = ({ a = [], primary }) => a.map(([label, url], i) => <a key={url} className={"btn" + (primary && !i ? " primary" : "")} href={url} {...ext}>{label}</a>);
 const Tags = ({ a }) => <div className="tags">{a.map((s) => <span key={s}>{s}</span>)}</div>;
-const Goals = () => <ol className="goals">{goals.map(([a, b], i) => <Reveal key={a} delay={i * 0.1}><li><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M8 46V4" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><path d="M10 6h26l-7 9 7 9H10z" /></svg><div><h3>{a}</h3><p>{b}</p></div></li></Reveal>)}</ol>;
+const Goals = () => <ol className="goals">{goals.map(([a, b], i) => <li key={a}><Reveal delay={i * 0.1}><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M8 46V4" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><path d="M10 6h26l-7 9 7 9H10z" /></svg><div><h3>{a}</h3><p>{b}</p></div></Reveal></li>)}</ol>;
 const Paper = () => <Reveal><div className="paper"><span className="tag">{pub.event}</span><h3>{pub.title}</h3><p>{pub.where}</p><p className="cite">{pub.authors}</p></div></Reveal>;
 const Facts = ({ a }) => <dl className="facts">{a.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
 /* Mini me waving beside his desk, for the call to action at the end of the home page. */
 const DeskScene = () => (
-  <div className="desk" aria-hidden="true">
+  <div className="desk" aria-hidden="true" ref={sleep}>
     <svg viewBox="0 0 330 260" fill="none">
       <path d="M58 92q-20-12-16-38 20 6 20 34M66 92q-4-34 14-50 12 24-6 50M72 94q8-24 30-24-4 22-26 28" fill="#3FBF86" /><path d="M46 90h42l-6 40H52z" fill="#E58C6A" /><path d="M70 90h18l-6 40H68z" fill="#C96F50" />
       <path d="M132 60h110q7 0 7 7v57H125V67q0-7 7-7z" fill="#12302F" /><path d="M133 68h108v50H133z" fill="#1D4A48" />
@@ -168,7 +169,7 @@ export function Projects() {
     <>
       <PageHead title="Projects" lead="Open any project for its case study." />
       <div className="filters" role="group" aria-label="Filter projects">{cats.map((c) => <button key={c} type="button" aria-pressed={f === c} onClick={() => setF(c)}>{f === c && <motion.i layoutId="filt" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}<span>{c}</span></button>)}</div>
-      <motion.div layout className="grid"><AnimatePresence mode="popLayout">{list.map((p, i) => <motion.div layout key={p.slug} className="cell" exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3 }}><Card p={p} i={i} /></motion.div>)}</AnimatePresence></motion.div>
+      <motion.div layout className="grid"><AnimatePresence mode="popLayout">{list.map((p, i) => <motion.div layout key={p.slug} className="cell" exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3 }}><Card p={p} i={i} h="h2" /></motion.div>)}</AnimatePresence></motion.div>
     </>
   );
 }
@@ -245,7 +246,7 @@ export function Contact() {
     <>
       <PageHead title="Contact" lead="Open to internships, research collaborations and AI projects. Email is the fastest way to reach me." />
       <div className="contact">
-        <dl className="ways">{items.map(([k, v, h]) => <div key={k}><i><Icon name={k} /></i><dt>{k}</dt><dd>{h ? <a href={h} {...(k === "Email" ? {} : ext)}>{v}</a> : v}</dd></div>)}</dl>
+        <div className="ways">{items.map(([k, v, h]) => <div key={k}><i><Icon name={k} /></i><p className="k">{k}</p><p className="v">{h ? <a href={h} {...(k === "Email" ? {} : ext)}>{v}</a> : v}</p></div>)}</div>
         <div><h2 className="small">Send a message</h2><Form kind="contact" /></div>
       </div>
       <p className="all"><Link to="/services">Need a service? Request it here</Link></p>
