@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { sleep } from "../sleep.js";
 /* Each building is drawn in a 240x280 box standing on y=280. Colours: --k sets the wall hue, CSS does day and night. */
 const Win = ({ x, y, w = 26, h = 30, on = true }) => <g><rect x={x} y={y} width={w} height={h} rx="3" className={on ? "g" : "g off"} /><path d={`M${x + w / 2} ${y}v${h}`} className="ln" /></g>;
 const Door = ({ x = 98, w = 44, h = 66 }) => <g><rect x={x - 5} y={280 - h - 5} width={w + 10} height={h + 5} rx="5" className="t" /><rect x={x} y={280 - h} width={w} height={h} rx="3" className="d" /><circle cx={x + w - 9} cy={280 - h / 2 + 2} r="3" className="a" /></g>;
@@ -55,7 +57,7 @@ const Contact = () => (<>
 const Sign = () => (<><path d="M122 280v-96" className="post" /><path d="M66 128h96l22 24-22 24H66z" className="a" /><path d="M66 176h96l5-6H66z" className="shade" /><text x="118" y="160" textAnchor="middle" className="signd">START</text></>);
 
 const map = { "/": [Sign, "#E8833A"], "/about": [About, "#F2A65A"], "/skills": [Skills, "#4FA3B5"], "/experience": [Experience, "#7C8FD9"], "/projects": [Projects, "#E2607A"], "/portfolio": [Portfolio, "#EBC67A"], "/resume": [Resume, "#5AB68B"], "/services": [Services, "#E98B5B"], "/contact": [Contact, "#58A7C9"] };
-export default function Building({ to }) {
+export default memo(function Building({ to }) {
   const [B, k] = map[to];
-  return <svg viewBox="0 0 240 280" className="bld" style={{ "--k": k }} fill="none" aria-hidden="true"><B /></svg>;
-}
+  return <svg ref={sleep} viewBox="0 0 240 280" className="bld" style={{ "--k": k }} fill="none" aria-hidden="true"><B /></svg>;
+});
