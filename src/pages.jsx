@@ -21,6 +21,7 @@ const PageHead = ({ title, lead, children }) => <div className="phead"><h1>{titl
 const Sec = ({ title, lead, say, children, className = "" }) => (
   <section className={"sec " + className} data-say={say}><Reveal><h2>{title}</h2>{lead && <p className="lead">{lead}</p>}</Reveal>{children}</section>
 );
+const Out = ({ a = [], primary }) => a.map(([label, url], i) => <a key={url} className={"btn" + (primary && !i ? " primary" : "")} href={url} {...ext}>{label}</a>);
 const Tags = ({ a }) => <div className="tags">{a.map((s) => <span key={s}>{s}</span>)}</div>;
 const Goals = () => <ol className="goals">{goals.map(([a, b], i) => <li key={a}><Reveal delay={i * 0.1}><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M8 46V4" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><path d="M10 6h26l-7 9 7 9H10z" /></svg><div><h3>{a}</h3><p>{b}</p></div></Reveal></li>)}</ol>;
 const Paper = () => <Reveal><div className="paper"><span className="tag">{pub.event}</span><h3>{pub.title}</h3><p>{pub.where}</p><p className="cite">{pub.authors}</p></div></Reveal>;
@@ -183,7 +184,7 @@ export function ProjectPage() {
       <Link to="/projects" className="back">Back to projects</Link>
       <div className="ctop">
         <div><span className="tag">{p.tag}</span><h1>{p.name}</h1><p className="sub">{p.title}</p>
-          <div className="cta">{p.demo && <a className="btn primary" href={p.demo} {...ext}>Live demo</a>}{p.repo && <a className={"btn" + (p.demo ? "" : " primary")} href={p.repo} {...ext}>View on GitHub</a>}</div></div>
+          <div className="cta"><Out a={p.demos} primary /><Out a={p.repos || [["My GitHub profile", GH]]} primary={!p.demos} /></div></div>
         <Tilt className="cart"><ProjectArt slug={p.slug} /></Tilt>
       </div>
       <Sec title="Overview"><p className="big">{p.overview}</p>{p.facts && <Reveal><Facts a={p.facts} /></Reveal>}</Sec>
@@ -195,16 +196,16 @@ export function ProjectPage() {
 }
 
 export function Portfolio() {
-  const flag = projects[0], demos = projects.filter((p) => p.demo);
+  const flag = projects[0], demos = projects.slice(1).filter((p) => p.demos);
   return (
     <>
       <PageHead title="Portfolio" lead="My flagship work, live demos and research in one place." />
       <Reveal><div className="feature"><ProjectArt slug={flag.slug} /><div><span className="tag">Flagship, {flag.tag}</span><h2>{flag.name}</h2><p>{flag.overview}</p><Tags a={flag.stack} />
-        <div className="cta"><Link className="btn primary" to={"/projects/" + flag.slug}>Read case study</Link><a className="btn" href={flag.repo} {...ext}>GitHub</a></div></div></div></Reveal>
+        <div className="cta"><Link className="btn primary" to={"/projects/" + flag.slug}>Read case study</Link><Out a={flag.demos} /><Out a={flag.repos} /></div></div></div></Reveal>
       <Reveal><Facts a={flag.facts} /></Reveal>
-      <Sec title="Live demos" lead="Try these running in the browser." say="Two you can try right in the browser.">
+      <Sec title="Live demos" lead="Try these running in the browser." say="These you can try right in the browser.">
         <div className="demos">{demos.map((p, i) => <Reveal key={p.slug} delay={i * 0.08} className="cell"><div className="pcard"><ProjectArt slug={p.slug} /><div className="pbody"><span className="tag">{p.tag}</span><h3>{p.name}</h3><p>{p.short}</p>
-          <div className="cta"><a className="btn primary" href={p.demo} {...ext}>Open live demo</a><Link className="btn" to={"/projects/" + p.slug}>Case study</Link></div></div></div></Reveal>)}</div>
+          <div className="cta"><Out a={p.demos} primary /><Link className="btn" to={"/projects/" + p.slug}>Case study</Link></div></div></div></Reveal>)}</div>
       </Sec>
       <Sec title="Published research" say="Published research, and it's about video games."><Paper /></Sec>
       <p className="all"><a href={GH} {...ext}>Browse all repositories on GitHub</a></p>

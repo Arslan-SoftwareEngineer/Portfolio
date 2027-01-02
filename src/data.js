@@ -15,13 +15,14 @@ export const pillars = [
   ["Agentic workflows", "Python agents orchestrated through n8n pipelines and connected to real applications."],
   ["Full-stack & mobile", "Flutter, React, Next.js, Node.js and MongoDB for the product built around the model."]
 ];
-export const stats = [[3, "Internships"], [1, "Publication"], [6, "Projects"], [2, "Leadership roles"]];
+export const stats = [[3, "Internships"], [1, "Publication"], [9, "Projects"], [2, "Leadership roles"]];
 export const services = [
   ["AI & deep learning", "Model development, evaluation and optimization with PyTorch and TensorFlow."],
   ["LLM & RAG apps", "Assistants and chatbots grounded in your data, using vector databases and Groq."],
   ["Agentic workflows", "Python agents and n8n automations that connect your tools and apps."],
   ["Mobile & full-stack apps", "Flutter, React and Node.js products with databases and role-based access."]
 ];
+/* demos and repos are lists of [button label, address]. A project with no repos links to the GitHub profile instead. */
 /* Add problem, approach and results (strings) to any project and a section appears on its case-study page. */
 export const projects = [
   { slug: "parwarish-ai", name: "Parwarish.ai", tag: "Final Year Project", cat: ["AI & ML", "Mobile"],
@@ -30,32 +31,56 @@ export const projects = [
     overview: "Built for families in Pakistan. Three connected portals bring children, parents and clinical professionals into one system, with Urdu localization and offline functionality so it stays usable when connectivity is limited.",
     stack: ["Flutter", "Dart", "React", "Firebase", "TensorFlow Lite", "XLM-RoBERTa", "Python", "PyTorch", "Whisper STT", "FastAPI"],
     facts: [["Portals", "Children, parents, clinical professionals"], ["Language", "Multilingual, with Urdu localization"], ["Access", "Offline functionality"], ["AI", "Custom agents, speech and language models"], ["Team", "Three-person team"]],
-    repo: GH + "/Parwarish-ai" },
+    demos: [["Open live app", "https://parwarish-ai.web.app"]], repos: [["View on GitHub", GH + "/Parwarish-ai"]] },
   { slug: "ezitech-rag-churn-hub", name: "Ezitech RAG & Churn Hub", tag: "Deployed on Streamlit", cat: ["AI & ML"],
     title: "Enterprise RAG pipeline with churn prediction",
     short: "RAG pipeline on a Pinecone vector database, plus XGBoost churn prediction with interactive dashboards.",
     overview: "An enterprise retrieval-augmented generation pipeline on a Pinecone vector database, combined with XGBoost customer churn prediction and interactive Streamlit dashboards.",
-    stack: ["Streamlit", "Pinecone", "LangChain", "XGBoost", "Python", "Pandas"], repo: GH, demo: "https://share.streamlit.io/ars3lan-se/ezitech-rag-hub" },
+    stack: ["Streamlit", "Pinecone", "LangChain", "XGBoost", "Python", "Pandas"],
+    demos: [["RAG chatbot demo", "https://rag-pdf-chatbot-mf587dukhcqhdtj6gthqpn.streamlit.app/"], ["Churn predictor demo", "https://xgboost-customer-churn-predictor.streamlit.app/"]],
+    repos: [["RAG code", GH + "/RAG-PDF-Chatbot"], ["Churn code", GH + "/Customer-Churn-Predictor"]] },
   { slug: "buddie-ai", name: "Buddie AI Voice Assistant", tag: "Deployed on Vercel", cat: ["AI & ML", "Full-stack"],
     title: "Voice-driven AI assistant",
     short: "Voice assistant using Groq inference, Whisper speech-to-text and Edge-TTS for fast spoken replies.",
     overview: "A full-stack voice-driven AI assistant powered by Groq inference, Whisper speech-to-text and Edge-TTS for fast speech interactions.",
-    stack: ["Flask", "Python", "Groq API", "Whisper STT", "Edge-TTS", "Vercel"], repo: GH, demo: "https://buddie-ai.vercel.app" },
+    stack: ["Flask", "Python", "Groq API", "Whisper STT", "Edge-TTS", "Vercel"],
+    demos: [["Open live demo", "https://buddie-ai-voice-assistant-roan.vercel.app/"]], repos: [["View on GitHub", GH + "/Buddie-AI-Voice-Assistant"]] },
+  { slug: "axiom-model-router", name: "Axiom Model Router", tag: "AICON'26 hackathon", cat: ["AI & ML"],
+    title: "AI tutor that picks the right model for each question",
+    short: "Streamlit tutor that sorts questions by complexity, sends each to a suitable Groq model and retries when a check fails.",
+    overview: "A prototype AI tutor built for the AICON'26 / Build with AI hackathon. Not every question needs the most expensive model, so Axiom rates each question's complexity, routes it to a suitable model tier, checks the answer and moves up to a stronger model only when that check fails.",
+    stack: ["Python", "Streamlit", "Groq API"],
+    facts: [["My role", "Backend"], ["Team", "Three-person team"], ["Status", "Prototype"], ["Shown per request", "Model, tokens, latency and estimated cost"]],
+    demos: [["Open live demo", "https://axiom-model-router.streamlit.app/"]], repos: [["View on GitHub", GH + "/Axiom-Model-Router"]] },
+  { slug: "nlp-classification-app", name: "NLP Classification App", tag: "Deployed on Streamlit", cat: ["AI & ML"],
+    title: "Sentiment and topic classification with BERT",
+    short: "Fine-tuned BERT models that read the sentiment of reviews and sort news by topic, with a confidence score.",
+    overview: "Three fine-tuned BERT models behind one simple app, built during my deep learning internship at Ezitech Institute. Pick a task, paste some text and get a predicted label with the model's confidence.",
+    stack: ["Python", "PyTorch", "Hugging Face", "FastAPI", "Streamlit"],
+    facts: [["SST-2", "Sentiment of short movie reviews"], ["IMDB", "Sentiment of long movie reviews"], ["AG News", "World, sports, business or sci/tech"]],
+    demos: [["Open live demo", "https://nlp-classification-app.streamlit.app/"]], repos: [["View on GitHub", GH + "/NLP-Classification-App"]] },
+  { slug: "enterprise-digital-trust-platform", name: "Enterprise Digital Trust Platform", tag: "FastAPI + Python", cat: ["AI & ML", "Full-stack"],
+    title: "Identity checks and deepfake detection in one trust score",
+    short: "Combines identity, face, voice, document and deepfake checks into a single trust score with a clear decision.",
+    overview: "A platform for spotting identity fraud. Separate engines check identity documents, face liveness, voice and signs of deepfakes, and their signals combine into a trust score from 0 to 1000 that approves, rejects or sends a case for manual review. A dashboard sits on top of the API.",
+    stack: ["Python", "FastAPI", "NumPy", "NetworkX", "JavaScript", "Docker"],
+    facts: [["Checks", "Identity, face, voice, documents, deepfakes"], ["Trust score", "0 to 1000"], ["Outcome", "Approve, manual review or reject"]],
+    repos: [["View on GitHub", GH + "/Enterprise-Digital-Trust-Platform"]] },
   { slug: "agentic-ai-workflow", name: "Agentic AI Workflow", tag: "Flutter + Python + n8n", cat: ["AI & ML", "Mobile"],
     title: "Agent pipelines behind a mobile app",
     short: "Flutter front end connected to Python agents orchestrated through n8n pipelines.",
     overview: "A full-stack solution connecting a Flutter front end to Python agents orchestrated through n8n automated pipelines.",
-    stack: ["Flutter", "Dart", "Python", "n8n", "Groq", "REST API"], repo: GH },
+    stack: ["Flutter", "Dart", "Python", "n8n", "Groq", "REST API"] },
   { slug: "safec", name: "Safec Emergency Guidance", tag: "Sensors + mobile", cat: ["Mobile"],
     title: "Emergency guidance mobile tool",
     short: "Mobile emergency guidance using real-time sensors, camera and voice input.",
     overview: "An emergency guidance mobile tool using real-time sensor integration, camera and voice input.",
-    stack: ["Python", "OpenCV", "Socket.io", "GPS API"], repo: GH },
+    stack: ["Python", "OpenCV", "Socket.io", "GPS API"] },
   { slug: "medportal", name: "MedPortal Health App", tag: "MERN stack", cat: ["Full-stack"],
     title: "Role-based health application",
     short: "MERN-stack platform with distinct access for patients, doctors and admins.",
     overview: "A MERN-stack health platform with distinct role-based access for patients, doctors and admins.",
-    stack: ["React", "Node.js", "Express.js", "MongoDB", "JWT"], repo: GH }
+    stack: ["React", "Node.js", "Express.js", "MongoDB", "JWT"] }
 ];
 export const experience = [
   { role: "Deep Learning Intern", org: "Ezitech Institute", when: "Aug 2026 to present", place: "Rawalpindi", now: true, text: "Developing and evaluating applied deep learning architectures and NLP pipelines, optimizing data preprocessing and model performance for production readiness." },

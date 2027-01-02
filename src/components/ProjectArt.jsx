@@ -15,6 +15,19 @@ const art = {
     <circle cx="200" cy="110" r="92" fill="#D96D87" /><circle cx="200" cy="110" r="66" fill="#E88FA4" className="pulse" />
     <rect x="178" y="58" width="44" height="72" rx="22" fill="#FFF3F0" /><path d="M164 108a36 36 0 0 0 72 0M200 144v22M180 168h40" stroke="#FFF3F0" strokeWidth="8" strokeLinecap="round" /><path d="M188 82h24M188 96h24" stroke="#C94F6D" strokeWidth="4" strokeLinecap="round" />
     {[30, 52, 74, 96, 304, 326, 348, 370].map((x, i) => { const h = [26, 60, 38, 78, 78, 38, 60, 26][i]; return <rect key={x} x={x - 5} y={110 - h / 2} width="10" height={h} rx="5" fill="#FFD9A8" className="eq" style={{ animationDelay: i * -0.17 + "s", transformOrigin: `${x}px 110px` }} />; })}</S>,
+  "axiom-model-router": () => <S bg="#3D5A66">
+    <rect x="28" y="76" width="92" height="62" rx="14" fill="#E9F1F0" /><path d="M52 138v20l20-20z" fill="#E9F1F0" /><path d="M64 98q0-11 11-11t11 10q0 8-11 12v3M75 124v.5" stroke="#3D5A66" strokeWidth="6" strokeLinecap="round" />
+    <path className="flow" d="M120 108h54M218 96q30-54 72-54M222 108h68M218 120q30 56 72 56" stroke="#9FC0C4" strokeWidth="4" strokeDasharray="8 8" />
+    <path d="M198 72l36 36-36 36-36-36z" fill="#F5C04E" className="pulse" /><path d="M184 108h26M202 99l9 9-9 9" stroke="#3D5A66" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    {[[42, 1, "#8FD9B6"], [108, 2, "#7FB2DD"], [176, 3, "#F08B66"]].map(([y, n, c], i) => <g key={y} className={"bob b" + i}><rect x="290" y={y - 25} width="82" height="50" rx="12" fill={c} />{[0, 1, 2].map((j) => <rect key={j} x={309 + j * 17} y={y + 10 - j * 9} width="10" height={6 + j * 9} rx="3" fill="#24383F" opacity={j < n ? 1 : 0.22} />)}</g>)}</S>,
+  "nlp-classification-app": () => <S bg="#7A4E9E">
+    <rect x="34" y="40" width="150" height="140" rx="12" fill="#F7EFFC" />{[[118, "#CDB6DF"], [92, "#F5A34B"], [110, "#CDB6DF"], [70, "#8FD9B6"], [100, "#CDB6DF"]].map(([w, c], i) => <rect key={i} x="50" y={60 + i * 22} width={w} height="10" rx="5" fill={c} />)}
+    <path className="flow" d="M184 110h42" stroke="#D9BFEA" strokeWidth="4" strokeDasharray="8 8" />
+    {[[58, 112, "#8FD9B6"], [110, 74, "#F5A34B"], [162, 40, "#E88FA4"]].map(([y, w, c], i) => <g key={y} className={"bob b" + i}><rect x="230" y={y - 19} width="140" height="38" rx="19" fill="#5F3A80" /><rect x="235" y={y - 14} width={w + 18} height="28" rx="14" fill={c} /><circle cx="249" cy={y} r="5" fill="#5F3A80" /></g>)}</S>,
+  "enterprise-digital-trust-platform": () => <S bg="#1F5E7A">
+    <rect x="34" y="60" width="128" height="92" rx="12" fill="#E6F3F8" />{kid(70, 92, 14, "#F5A34B")}<path d="M104 86h42M104 104h42M104 122h26" stroke="#9CC4D6" strokeWidth="8" strokeLinecap="round" /><path className="flow" d="M28 106h140" stroke="#F08B66" strokeWidth="4" strokeDasharray="8 8" />
+    <path d="M218 44l46 16v40c0 36-20 60-46 72-26-12-46-36-46-72V60z" fill="#8FD9B6" className="pulse" /><path d="M198 106l14 15 26-30" stroke="#1F5E7A" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M288 142a40 40 0 0 1 80 0" stroke="#174A60" strokeWidth="13" strokeLinecap="round" /><path d="M288 142a40 40 0 0 1 62-33" stroke="#F5C04E" strokeWidth="13" strokeLinecap="round" /><path d="M328 142l16-22" stroke="#E6F3F8" strokeWidth="6" strokeLinecap="round" /><circle cx="328" cy="142" r="7" fill="#E6F3F8" /></S>,
   "agentic-ai-workflow": () => <S bg="#0F6E5C">
     <rect x="30" y="36" width="84" height="150" rx="14" fill="#0A4A40" /><rect x="38" y="48" width="68" height="126" rx="6" fill="#E4F6EC" /><rect x="46" y="58" width="42" height="16" rx="8" fill="#8FD9B6" /><rect x="56" y="82" width="42" height="24" rx="8" fill="#F5C04E" /><rect x="46" y="114" width="36" height="16" rx="8" fill="#8FD9B6" />
     <path className="flow" d="M114 110h48M206 110q26 0 26-46h30M206 110h56M206 110q26 0 26 48h30M306 64q24 0 24 46h16M306 110h40M306 158q24 0 24-48" stroke="#8FD9B6" strokeWidth="4" strokeDasharray="8 8" />
